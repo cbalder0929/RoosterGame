@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>RoosterGame</RootNamespace>
+    <RollForward>Major</RollForward>
+    <EnableMGCBItems>false</EnableMGCBItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
+    <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.5.1" />
+    <MonoGameContentReference Include="Content/Content.mgcb" />
+  </ItemGroup>
+</Project>

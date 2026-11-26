@@ -1,0 +1,502 @@
+{
+  "name": "Level 1 - El Camino al Palenque",
+  "width": 10496,
+  "height": 720,
+  "tileSize": 64,
+  "groundY": 592,
+  "spawn": {
+    "x": 96,
+    "y": 592
+  },
+  "killY": 880,
+  "parallax": [
+    {
+      "textures": [
+        "bg_far"
+      ],
+      "factor": 0.1,
+      "y": 0
+    },
+    {
+      "textures": [
+        "bg_mid_0",
+        "bg_mid_1"
+      ],
+      "factor": 0.3,
+      "y": 0
+    },
+    {
+      "textures": [
+        "bg_near_0",
+        "bg_near_1"
+      ],
+      "factor": 0.55,
+      "y": 0
+    }
+  ],
+  "foreground": {
+    "textures": [
+      "fg_overlay"
+    ],
+    "factor": 1.2,
+    "y": 592
+  },
+  "arena": {
+    "x": 9216,
+    "width": 1280,
+    "backdrop": "arena_backdrop",
+    "triggerX": 9312
+  },
+  "ground": [
+    {
+      "x": 0,
+      "width": 1792,
+      "top": 592,
+      "style": "grass"
+    },
+    {
+      "x": 1920,
+      "width": 384,
+      "top": 592,
+      "style": "grass"
+    },
+    {
+      "x": 2304,
+      "width": 256,
+      "top": 528,
+      "style": "grass"
+    },
+    {
+      "x": 2560,
+      "width": 192,
+      "top": 592,
+      "style": "grass"
+    },
+    {
+      "x": 2944,
+      "width": 896,
+      "top": 592,
+      "style": "grass"
+    },
+    {
+      "x": 4032,
+      "width": 192,
+      "top": 592,
+      "style": "grass"
+    },
+    {
+      "x": 4224,
+      "width": 192,
+      "top": 528,
+      "style": "grass"
+    },
+    {
+      "x": 4416,
+      "width": 128,
+      "top": 464,
+      "style": "grass"
+    },
+    {
+      "x": 4544,
+      "width": 128,
+      "top": 592,
+      "style": "grass"
+    },
+    {
+      "x": 4928,
+      "width": 576,
+      "top": 592,
+      "style": "grass"
+    },
+    {
+      "x": 5696,
+      "width": 704,
+      "top": 592,
+      "style": "grass"
+    },
+    {
+      "x": 7552,
+      "width": 832,
+      "top": 592,
+      "style": "grass"
+    },
+    {
+      "x": 8640,
+      "width": 576,
+      "top": 592,
+      "style": "grass"
+    },
+    {
+      "x": 9216,
+      "width": 1280,
+      "top": 592,
+      "style": "arena"
+    }
+  ],
+  "platforms": [
+    {
+      "type": "platform_stone_3",
+      "x": 896,
+      "y": 464
+    },
+    {
+      "type": "platform_wood_2",
+      "x": 2368,
+      "y": 384
+    },
+    {
+      "type": "platform_stone_2",
+      "x": 2784,
+      "y": 480
+    },
+    {
+      "type": "platform_talavera_3",
+      "x": 3488,
+      "y": 448
+    },
+    {
+      "type": "platform_wood_2",
+      "x": 3872,
+      "y": 464
+    },
+    {
+      "type": "platform_stone_2",
+      "x": 4736,
+      "y": 496
+    },
+    {
+      "type": "platform_wood_3",
+      "x": 5088,
+      "y": 464
+    },
+    {
+      "type": "platform_talavera_4",
+      "x": 6240,
+      "y": 368
+    },
+    {
+      "type": "platform_stone_2",
+      "x": 6528,
+      "y": 496
+    },
+    {
+      "type": "platform_wood_2",
+      "x": 6784,
+      "y": 416
+    },
+    {
+      "type": "platform_stone_3",
+      "x": 7040,
+      "y": 464
+    },
+    {
+      "type": "platform_wood_2",
+      "x": 7360,
+      "y": 384
+    },
+    {
+      "type": "platform_stone_5",
+      "x": 8064,
+      "y": 480
+    },
+    {
+      "type": "platform_wood_2",
+      "x": 8448,
+      "y": 448
+    }
+  ],
+  "obstacles": [
+    {
+      "type": "crate",
+      "x": 1152,
+      "y": 528
+    },
+    {
+      "type": "spikes_maguey",
+      "x": 2112,
+      "y": 560
+    },
+    {
+      "type": "nopal",
+      "x": 2624,
+      "y": 496
+    },
+    {
+      "type": "crate",
+      "x": 3072,
+      "y": 528
+    },
+    {
+      "type": "pillar",
+      "x": 3136,
+      "y": 464
+    },
+    {
+      "type": "spikes_maguey",
+      "x": 3328,
+      "y": 560
+    },
+    {
+      "type": "spikes_maguey",
+      "x": 3392,
+      "y": 560
+    },
+    {
+      "type": "nopal",
+      "x": 3712,
+      "y": 496
+    },
+    {
+      "type": "spikes_maguey",
+      "x": 5120,
+      "y": 560
+    },
+    {
+      "type": "spikes_maguey",
+      "x": 5184,
+      "y": 560
+    },
+    {
+      "type": "spikes_maguey",
+      "x": 5248,
+      "y": 560
+    },
+    {
+      "type": "pillar",
+      "x": 5888,
+      "y": 464
+    },
+    {
+      "type": "crate",
+      "x": 6080,
+      "y": 528
+    },
+    {
+      "type": "crate",
+      "x": 6080,
+      "y": 464
+    },
+    {
+      "type": "spikes_maguey",
+      "x": 7168,
+      "y": 432
+    },
+    {
+      "type": "spikes_maguey",
+      "x": 7680,
+      "y": 560
+    },
+    {
+      "type": "spikes_maguey",
+      "x": 7744,
+      "y": 560
+    },
+    {
+      "type": "nopal",
+      "x": 7968,
+      "y": 496
+    },
+    {
+      "type": "spikes_maguey",
+      "x": 8128,
+      "y": 560
+    },
+    {
+      "type": "spikes_maguey",
+      "x": 8192,
+      "y": 560
+    },
+    {
+      "type": "spikes_maguey",
+      "x": 8256,
+      "y": 560
+    },
+    {
+      "type": "pillar",
+      "x": 8768,
+      "y": 464
+    }
+  ],
+  "decor": [
+    {
+      "type": "lamp_post",
+      "x": 136,
+      "y": 400,
+      "layer": "back"
+    },
+    {
+      "type": "lamp_post",
+      "x": 664,
+      "y": 400,
+      "layer": "back"
+    },
+    {
+      "type": "papel_picado",
+      "x": 160,
+      "y": 402,
+      "layer": "back"
+    },
+    {
+      "type": "talavera_pot",
+      "x": 232,
+      "y": 512,
+      "layer": "back"
+    },
+    {
+      "type": "cempasuchil",
+      "x": 330,
+      "y": 544,
+      "layer": "back"
+    },
+    {
+      "type": "olla",
+      "x": 470,
+      "y": 528,
+      "layer": "back"
+    },
+    {
+      "type": "grass_tuft",
+      "x": 560,
+      "y": 560,
+      "layer": "back"
+    },
+    {
+      "type": "agave_plant",
+      "x": 760,
+      "y": 496,
+      "layer": "back"
+    },
+    {
+      "type": "grass_tuft",
+      "x": 1010,
+      "y": 560,
+      "layer": "back"
+    },
+    {
+      "type": "cempasuchil",
+      "x": 1250,
+      "y": 544,
+      "layer": "back"
+    },
+    {
+      "type": "grass_tuft",
+      "x": 1500,
+      "y": 560,
+      "layer": "back"
+    },
+    {
+      "type": "cempasuchil",
+      "x": 1960,
+      "y": 544,
+      "layer": "back"
+    },
+    {
+      "type": "grass_tuft",
+      "x": 2200,
+      "y": 560,
+      "layer": "back"
+    },
+    {
+      "type": "agave_plant",
+      "x": 2400,
+      "y": 432,
+      "layer": "back"
+    },
+    {
+      "type": "lamp_post",
+      "x": 3000,
+      "y": 400,
+      "layer": "back"
+    },
+    {
+      "type": "cempasuchil",
+      "x": 3540,
+      "y": 544,
+      "layer": "back"
+    },
+    {
+      "type": "grass_tuft",
+      "x": 3620,
+      "y": 560,
+      "layer": "back"
+    },
+    {
+      "type": "talavera_pot",
+      "x": 4090,
+      "y": 512,
+      "layer": "back"
+    },
+    {
+      "type": "grass_tuft",
+      "x": 4600,
+      "y": 560,
+      "layer": "back"
+    },
+    {
+      "type": "agave_plant",
+      "x": 4960,
+      "y": 496,
+      "layer": "back"
+    },
+    {
+      "type": "cempasuchil",
+      "x": 5330,
+      "y": 544,
+      "layer": "back"
+    },
+    {
+      "type": "olla",
+      "x": 5760,
+      "y": 528,
+      "layer": "back"
+    },
+    {
+      "type": "grass_tuft",
+      "x": 6000,
+      "y": 560,
+      "layer": "back"
+    },
+    {
+      "type": "lamp_post",
+      "x": 6300,
+      "y": 400,
+      "layer": "back"
+    },
+    {
+      "type": "cempasuchil",
+      "x": 7580,
+      "y": 544,
+      "layer": "back"
+    },
+    {
+      "type": "grass_tuft",
+      "x": 8010,
+      "y": 560,
+      "layer": "back"
+    },
+    {
+      "type": "cempasuchil",
+      "x": 8660,
+      "y": 544,
+      "layer": "back"
+    },
+    {
+      "type": "talavera_pot",
+      "x": 8840,
+      "y": 512,
+      "layer": "back"
+    },
+    {
+      "type": "lamp_post",
+      "x": 8904,
+      "y": 400,
+      "layer": "back"
+    },
+    {
+      "type": "arena_gate",
+      "x": 8960,
+      "y": 176,
+      "layer": "back"
+    }
+  ]
+}

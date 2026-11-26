@@ -1,0 +1,434 @@
+{
+  "tileSize": 64,
+  "groundY": 592,
+  "virtualResolution": [
+    1280,
+    720
+  ],
+  "assets": {
+    "bg_far": {
+      "asset": "Environment/Backgrounds/bg_far",
+      "width": 1280,
+      "height": 720,
+      "collision": "none",
+      "hitbox": null,
+      "parallax": 0.1,
+      "notes": "Opaque sky + distant mountains. Tiles horizontally."
+    },
+    "bg_mid_0": {
+      "asset": "Environment/Backgrounds/bg_mid_0",
+      "width": 1280,
+      "height": 720,
+      "collision": "none",
+      "hitbox": null,
+      "parallax": 0.3,
+      "notes": "Hills, villages, sanctuary. Transparent top. Draw _0 then _1, repeat."
+    },
+    "bg_mid_1": {
+      "asset": "Environment/Backgrounds/bg_mid_1",
+      "width": 1280,
+      "height": 720,
+      "collision": "none",
+      "hitbox": null,
+      "parallax": 0.3,
+      "notes": "Hills, villages, sanctuary. Transparent top. Draw _0 then _1, repeat."
+    },
+    "bg_near_0": {
+      "asset": "Environment/Backgrounds/bg_near_0",
+      "width": 1280,
+      "height": 720,
+      "collision": "none",
+      "hitbox": null,
+      "parallax": 0.55,
+      "notes": "Aqueduct, trees, agave field. Transparent top. Draw _0 then _1, repeat."
+    },
+    "bg_near_1": {
+      "asset": "Environment/Backgrounds/bg_near_1",
+      "width": 1280,
+      "height": 720,
+      "collision": "none",
+      "hitbox": null,
+      "parallax": 0.55,
+      "notes": "Aqueduct, trees, agave field. Transparent top. Draw _0 then _1, repeat."
+    },
+    "fg_overlay": {
+      "asset": "Environment/Backgrounds/fg_overlay",
+      "width": 1280,
+      "height": 128,
+      "collision": "none",
+      "hitbox": null,
+      "parallax": 1.2,
+      "notes": "Draw LAST, over the player, with its top at y=592. Plants stay below y=616 so they never hide the walkable line."
+    },
+    "arena_backdrop": {
+      "asset": "Environment/Backgrounds/arena_backdrop",
+      "width": 1280,
+      "height": 592,
+      "collision": "none",
+      "hitbox": null,
+      "parallax": 1.0,
+      "notes": "World-space. Draw at (arena.x, 0); bottom edge sits on the ground line."
+    },
+    "ground_top_0": {
+      "asset": "Environment/Tiles/ground_top_0",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "notes": "Walkable surface = top edge."
+    },
+    "ground_fill_0": {
+      "asset": "Environment/Tiles/ground_fill_0",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "ground_top_1": {
+      "asset": "Environment/Tiles/ground_top_1",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "notes": "Walkable surface = top edge."
+    },
+    "ground_fill_1": {
+      "asset": "Environment/Tiles/ground_fill_1",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "ground_top_2": {
+      "asset": "Environment/Tiles/ground_top_2",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "notes": "Walkable surface = top edge."
+    },
+    "ground_fill_2": {
+      "asset": "Environment/Tiles/ground_fill_2",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "ground_top_left": {
+      "asset": "Environment/Tiles/ground_top_left",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "ground_top_right": {
+      "asset": "Environment/Tiles/ground_top_right",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "ground_fill_left": {
+      "asset": "Environment/Tiles/ground_fill_left",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "ground_fill_right": {
+      "asset": "Environment/Tiles/ground_fill_right",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "arena_top": {
+      "asset": "Environment/Tiles/arena_top",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "arena_fill_0": {
+      "asset": "Environment/Tiles/arena_fill_0",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "arena_fill_1": {
+      "asset": "Environment/Tiles/arena_fill_1",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "arena_fill_2": {
+      "asset": "Environment/Tiles/arena_fill_2",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "platform_stone_2": {
+      "asset": "Environment/Platforms/platform_stone_2",
+      "width": 128,
+      "height": 32,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        128,
+        32
+      ]
+    },
+    "platform_stone_3": {
+      "asset": "Environment/Platforms/platform_stone_3",
+      "width": 192,
+      "height": 32,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        192,
+        32
+      ]
+    },
+    "platform_stone_5": {
+      "asset": "Environment/Platforms/platform_stone_5",
+      "width": 320,
+      "height": 32,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        320,
+        32
+      ]
+    },
+    "platform_wood_2": {
+      "asset": "Environment/Platforms/platform_wood_2",
+      "width": 128,
+      "height": 32,
+      "collision": "oneway",
+      "hitbox": [
+        0,
+        0,
+        128,
+        32
+      ],
+      "notes": "Jump up through from below, land on top."
+    },
+    "platform_wood_3": {
+      "asset": "Environment/Platforms/platform_wood_3",
+      "width": 192,
+      "height": 32,
+      "collision": "oneway",
+      "hitbox": [
+        0,
+        0,
+        192,
+        32
+      ],
+      "notes": "Jump up through from below, land on top."
+    },
+    "platform_talavera_3": {
+      "asset": "Environment/Platforms/platform_talavera_3",
+      "width": 192,
+      "height": 32,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        192,
+        32
+      ]
+    },
+    "platform_talavera_4": {
+      "asset": "Environment/Platforms/platform_talavera_4",
+      "width": 256,
+      "height": 32,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        256,
+        32
+      ]
+    },
+    "spikes_maguey": {
+      "asset": "Environment/Obstacles/spikes_maguey",
+      "width": 64,
+      "height": 32,
+      "collision": "hazard",
+      "hitbox": [
+        4,
+        10,
+        56,
+        22
+      ]
+    },
+    "nopal": {
+      "asset": "Environment/Obstacles/nopal",
+      "width": 64,
+      "height": 96,
+      "collision": "hazard",
+      "hitbox": [
+        10,
+        8,
+        44,
+        88
+      ]
+    },
+    "crate": {
+      "asset": "Environment/Obstacles/crate",
+      "width": 64,
+      "height": 64,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        64
+      ]
+    },
+    "pillar": {
+      "asset": "Environment/Obstacles/pillar",
+      "width": 64,
+      "height": 128,
+      "collision": "solid",
+      "hitbox": [
+        0,
+        0,
+        64,
+        128
+      ]
+    },
+    "cempasuchil": {
+      "asset": "Environment/Decor/cempasuchil",
+      "width": 96,
+      "height": 48,
+      "collision": "none",
+      "hitbox": null
+    },
+    "grass_tuft": {
+      "asset": "Environment/Decor/grass_tuft",
+      "width": 64,
+      "height": 32,
+      "collision": "none",
+      "hitbox": null
+    },
+    "agave_plant": {
+      "asset": "Environment/Decor/agave_plant",
+      "width": 128,
+      "height": 96,
+      "collision": "none",
+      "hitbox": null
+    },
+    "papel_picado": {
+      "asset": "Environment/Decor/papel_picado",
+      "width": 512,
+      "height": 96,
+      "collision": "none",
+      "hitbox": null
+    },
+    "talavera_pot": {
+      "asset": "Environment/Decor/talavera_pot",
+      "width": 64,
+      "height": 80,
+      "collision": "none",
+      "hitbox": null
+    },
+    "olla": {
+      "asset": "Environment/Decor/olla",
+      "width": 64,
+      "height": 64,
+      "collision": "none",
+      "hitbox": null
+    },
+    "lamp_post": {
+      "asset": "Environment/Decor/lamp_post",
+      "width": 48,
+      "height": 192,
+      "collision": "none",
+      "hitbox": null
+    },
+    "arena_gate": {
+      "asset": "Environment/Decor/arena_gate",
+      "width": 256,
+      "height": 416,
+      "collision": "none",
+      "hitbox": null
+    }
+  }
+}
