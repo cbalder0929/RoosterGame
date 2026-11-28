@@ -38,9 +38,13 @@ and copies `Levels/level1.json` into the output `Content` folder. To open the pr
 Visual Studio, open `RoosterLevel.csproj` and press F5.
 
 Controls: **A/D or Left/Right** to run, **Space/W/Up** to jump (hold for higher),
-**F1** to toggle collision view, **R** to respawn, and **Esc** to quit.
-The player is a red rectangle until you supply the optional `rooster` texture described below.
-Reaching the arena locks the camera and triggers the demo's fight hook; combat is not included.
+**F1** to toggle collision view, **R** to respawn, and **Esc** to open the pause menu.
+
+The game opens on a main menu (Start, Fight Now, Controls, Quit). Walk all the way to the right
+edge of the level and you are taken to the battle room (`Code/Battle/`), where you fight a rival rooster:
+**J** peck (fast), **K** spur kick (slow, strong), hold **S** to block, **W** to jump. Both roosters have
+health bars; the fight ends in a K.O. and a result menu (Rematch / Back to Level / Main Menu).
+**Esc** during the fight opens a pause menu with the same options plus Resume and Restart Fight.
 
 ## Use the pack in another project (about 10 minutes)
 
