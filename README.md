@@ -1,190 +1,114 @@
-# Rooster Level 1: "El Camino al Palenque" (MonoGame environment pack)
+# El Camino al Palenque — Proof of Concept (v0.1)
 
-Embroidered-patch / vintage Mexican folk art environment for a 2D side-scroller.
-Virtual resolution **1280×720**, tiles **64 px**, ground line **y = 592**, level **10,496 px** wide
-(9,216 px of platforming + a 1,280 px fight arena).
+A 2D side-scrolling platformer and fighting game built with **MonoGame (C#, .NET 8)**. The art is styled after
+embroidered patches and vintage Mexican folk art. You play a rooster crossing a 10,496 px village road full of
+platforms, pits and cactus hazards. At the end of the road you reach the *palenque* (cockfighting arena) and
+fight a rival rooster, **El Gallo Negro**.
 
+This branch (`POC`, tag `v0.1`) is the **Proof of Concept** milestone.
+
+## Play the POC (no Visual Studio needed)
+
+1. Download or clone this repository on the `POC` branch (or the `v0.1` tag).
+2. Open `Builds/POC/`.
+3. Double-click **`Play POC.cmd`**, or open `Builds/POC/RoosterGame/` and run **`RoosterLevel.exe`**.
+
+The build is a self-contained Windows x64 build. It includes the .NET 8 runtime, MonoGame, SDL2, OpenAL and every
+compiled asset, so nothing has to be installed or compiled. Windows 10 or 11 (64-bit) is required. The window can be
+resized; the game keeps a 1280×720 frame and adds letterboxing as needed.
+
+> If Windows SmartScreen warns about an unrecognized app, choose **More info → Run anyway**. The build is not
+> code-signed.
+
+## Controls
+
+| Where | Key | Action |
+|---|---|---|
+| Menus | Up/Down or W/S, mouse | Choose |
+| Menus | Enter / Space, click | Select |
+| Level | A / D or Left / Right | Run |
+| Level | Space / W / Up | Jump (hold for a higher jump) |
+| Level | R | Respawn at the start |
+| Level | F1 | Toggle collision debug view |
+| Battle | A / D | Move |
+| Battle | W | Jump |
+| Battle | J | Peck (fast, short reach) |
+| Battle | K | Spur kick (slow, strong, long reach) |
+| Battle | S (hold) | Block (only works when facing the attacker) |
+| Anywhere | Esc / P | Pause menu |
+
+## Implemented features (POC)
+
+- **Main menu**: Start, Fight Now, Controls and Quit, over a slowly panning view of the level.
+- **Platforming level**: 9,216 px of road with layered parallax backgrounds and a foreground plant overlay.
+  It has solid and one-way platforms, pits, and maguey-spike and nopal-cactus hazards. Touching a hazard or
+  falling into a pit respawns you.
+- **Player movement**: tuned run and jump with coyote time, jump buffering, variable jump height and a 6-frame
+  walk cycle. Simulation confirms every jump in the level can be made.
+- **Arena**: walking into the arena locks the camera on it. Walking off its right edge fades into the battle.
+- **Battle**: one-on-one fight against an AI rooster, with health bars, a trailing damage bar, peck/kick/block,
+  hit-stop, screen shake, feather particles, damage numbers and K.O.
+- **Rival AI**: approaches, attacks, blocks and reacts to the player's kick wind-up.
+- **Pause and result menus**: Resume, Restart Level/Fight, Rematch, Back to Level, Main Menu and Quit.
+  A win/loss counter is kept for the session.
+- **Screen fades** between every screen.
+
+## Known limitations
+
+- There is no sound or music yet.
+- Only keyboard and mouse are supported (no gamepad).
+- There is one level and one rival rooster, and progress is not saved between sessions.
+- In the level the player cannot attack. Attacks exist only in the battle.
+- The playable build targets Windows x64 only. Other platforms must build from source.
+- There is no in-level tutorial. Controls are listed on the main menu's **Controls** screen.
+
+## Repository structure
+
+```text
+RoosterGame/
+├── Source/                     MonoGame project (open RoosterLevel.csproj in Visual Studio)
+│   ├── RoosterLevel.csproj     project file
+│   ├── Program.cs              entry point
+│   ├── Code/                   game code: World/ (level, camera, physics), Battle/, UI/
+│   ├── Content/                art, level JSON and Content.mgcb (MonoGame content pipeline)
+│   ├── Tools/                  Python asset/level generators
+│   ├── Preview/                level overview and screenshots
+│   ├── .config/                pinned MonoGame content builder tool
+│   └── README.md               technical documentation for the environment pack
+├── Builds/
+│   ├── POC/                    playable POC build (Play POC.cmd, RoosterGame/RoosterLevel.exe)
+│   ├── VerticalSlice/          reserved, not built yet
+│   └── Final/                  reserved, not built yet
+├── README.md
+└── .gitignore
 ```
-Content/
-  Content.mgcb                 <- all entries below, Reach profile, ready for MGCB
-  Environment/Backgrounds/     <- parallax layers, foreground overlay, arena backdrop
-  Environment/Tiles/           <- ground + arena floor tiles (seamless)
-  Environment/Platforms/       <- floating platforms
-  Environment/Obstacles/       <- hazards + solid blocks
-  Environment/Decor/           <- non-colliding decoration
-  Levels/level1.json           <- the level layout (copied, not compiled)
-Code/
-  World/*.cs                   <- Level, ParallaxLayer, Camera2D, PlatformerPhysics, catalog
-  ExampleGame.cs               <- runnable demo with a controllable player
-Preview/                       <- level overview (+ collision map) and in-game screens
-Tools/                         <- Python generators (numpy, pillow, scipy) to re-render / edit
-asset_manifest.json            <- sizes, collision type and hitbox of every PNG
-```
 
-## Run the included demo
+## Building from source
 
-If the demo has already been built, double-click `Run Game.cmd` in File Explorer.
-This opens the game on your Windows desktop.
-
-Install the .NET 8 SDK (or a newer SDK), then run these commands from this folder:
+You need the .NET 8 SDK or newer. MonoGame and its content builder restore automatically.
 
 ```powershell
-dotnet restore
-dotnet run --project RoosterLevel.csproj
+cd Source
+dotnet run --project RoosterLevel.csproj            # build and run (Debug)
 ```
 
-The project automatically restores the pinned MonoGame content builder, compiles the PNGs,
-and copies `Levels/level1.json` into the output `Content` folder. To open the project in
-Visual Studio, open `RoosterLevel.csproj` and press F5.
+To recreate the POC build, run this from the repository root:
 
-Controls: **A/D or Left/Right** to run, **Space/W/Up** to jump (hold for higher),
-**F1** to toggle collision view, **R** to respawn, and **Esc** to open the pause menu.
-
-The game opens on a main menu (Start, Fight Now, Controls, Quit). Walk all the way to the right
-edge of the level and you are taken to the battle room (`Code/Battle/`), where you fight a rival rooster:
-**J** peck (fast), **K** spur kick (slow, strong), hold **S** to block, **W** to jump. Both roosters have
-health bars; the fight ends in a K.O. and a result menu (Rematch / Back to Level / Main Menu).
-**Esc** during the fight opens a pause menu with the same options plus Resume and Restart Fight.
-
-## Use the pack in another project (about 10 minutes)
-
-1. Copy `Content/Environment/` and `Content/Levels/` into your project's `Content/` folder.
-2. Add them to the pipeline, either way works:
-   - **MGCB Editor:** open your `Content.mgcb`, right-click *Content* → *Add* → *Existing Folder* → pick
-     `Environment`, then `Levels`. Select `level1.json` and set **Build Action = Copy**.
-   - **Text editor:** paste everything under `#---- Content ----#` from the included `Content.mgcb`
-     into yours.
-3. Copy `Code/World/` (and `Code/ExampleGame.cs` if you want the demo) into your project.
-4. To try it: in `Program.cs` use `using var game = new RoosterGame.ExampleGame(); game.Run();`
-   Controls: **A/D or ←/→** run, **Space/W/↑** jump (hold for higher), **F1** collision view, **R** respawn.
-5. Optional: add your rooster PNG to the pipeline as `rooster` and the demo draws it instead of a red box.
-
-Using it in your own `Game1`:
-
-```csharp
-_level = Level.Load(Content);                       // reads Content/Levels/level1.json
-_level.ArenaEntered += () => StartFight();          // fires once when the player walks in
-
-// Update
-var r = PlatformerPhysics.Move(_level, ref _pos, ref _vel, new Point(64, 96), dt);
-_level.Update(PlatformerPhysics.Box(_pos, new Point(64, 96)));
-_camera.Follow(playerCenter, _level, dt);           // locks onto the arena automatically
-
-// Draw (each call does its own Begin/End)
-_level.DrawBackground(_spriteBatch, _camera);
-_level.DrawWorld(_spriteBatch, _camera);
-_spriteBatch.Begin(transformMatrix: _camera.Transform); /* draw rooster */ _spriteBatch.End();
-_level.DrawForeground(_spriteBatch, _camera);
+```powershell
+dotnet publish Source/RoosterLevel.csproj -c Release -r win-x64 --self-contained true -o Builds/POC/RoosterGame
 ```
 
-## Draw order and parallax
+You can also open `Source/RoosterLevel.csproj` in Visual Studio and press F5.
 
-| Order | Layer | Space | Factor |
-|---|---|---|---|
-| 1 | `bg_far` (sky, sun, distant mountains, opaque) | screen | 0.10 |
-| 2 | `bg_mid_0` + `bg_mid_1` (hills, villages, sanctuary) | screen | 0.30 |
-| 3 | `bg_near_0` + `bg_near_1` (aqueduct, trees, agave field) | screen | 0.55 |
-| 4 | `arena_backdrop` at (arena.x, 0), back decor, ground tiles, platforms, obstacles | world | 1.0 |
-| 5 | **player** | world | 1.0 |
-| 6 | front decor, then `fg_overlay` at y = 592 (plants over the player) | screen | 1.20 |
+## Branches and milestones
 
-Wide layers are split into two 1280 px halves (draw `_0` then `_1`, repeat) so every texture fits
-MonoGame's **Reach** profile (2048 px max) and WebGL/mobile.
+| Branch | Purpose |
+|---|---|
+| `master` | Primary branch. Completed milestones are merged here and tagged. |
+| `POC` | Proof of Concept milestone (this version). Tagged **`v0.1`**. |
+| `VerticalSlice` | Next milestone, in development. Not merged into `master` yet. |
+| `Final` | Reserved for final development. |
 
-## Rules that keep collision simple
-
-- **PNG bounds = collision rectangle** for every ground tile, platform and solid block.
-  Hazards use a smaller, forgiving hitbox (see table).
-- **Readability by design:** walkable things have a dark outline, a bright cream/grass top edge, and use
-  pink *cantera* stone or wood. Everything in the backgrounds is grey stone, hazier and lower contrast,
-  so it never reads as a platform. Talavera tile tops only appear on walkable surfaces.
-- `fg_overlay` plants stay below y = 616, so they never hide the rooster's feet.
-- Wood platforms are **one-way** (jump up through them). Stone/talavera platforms are solid.
-- Solid floating platforms sit at y ≤ 464, so a 96 px-tall hitbox can walk underneath.
-
-## Physics the level was designed and tested for
-
-Gravity 1800 px/s², jump velocity −780 px/s (apex ≈ 169 px ≈ 2.6 tiles), run 340 px/s
-(run-jump ≈ 295 px ≈ 4.6 tiles), player hitbox 64×96. A brute-force search using the shipped
-`PlatformerPhysics` confirms the arena is reachable from the spawn without touching a hazard.
-If you change these numbers, run `Tools/verify_level.py` (or keep gaps ≤ 4 tiles and rises ≤ 2 tiles).
-
-## Editing the level
-
-Edit `Content/Levels/level1.json` directly (all positions are top-left, in pixels), or edit
-`Tools/level.py` and run `python3 level.py <pack folder>` to rewrite the JSON and the previews together.
-`ground` entries are `{x, width, top, style}`. Raise `top` by 64 to make ledges; edge tiles are picked
-automatically. Re-render or recolor art with `python3 build_assets.py <pack folder>` then
-`python3 gen_code.py <pack folder>` (regenerates `EnvironmentCatalog.cs` and `Content.mgcb`).
-
-## Assets
-
-**Backgrounds**
-
-| Asset | Size | Collision | Notes |
-|---|---|---|---|
-| `bg_far` | 1280×720 | — | parallax 0.1 |
-| `bg_mid_0` | 1280×720 | — | parallax 0.3 |
-| `bg_mid_1` | 1280×720 | — | parallax 0.3 |
-| `bg_near_0` | 1280×720 | — | parallax 0.55 |
-| `bg_near_1` | 1280×720 | — | parallax 0.55 |
-| `fg_overlay` | 1280×128 | — | parallax 1.2 |
-| `arena_backdrop` | 1280×592 | — | parallax 1.0 |
-
-**Tiles**
-
-| Asset | Size | Collision | Notes |
-|---|---|---|---|
-| `ground_top_0` | 64×64 | Solid |  |
-| `ground_fill_0` | 64×64 | Solid |  |
-| `ground_top_1` | 64×64 | Solid |  |
-| `ground_fill_1` | 64×64 | Solid |  |
-| `ground_top_2` | 64×64 | Solid |  |
-| `ground_fill_2` | 64×64 | Solid |  |
-| `ground_top_left` | 64×64 | Solid |  |
-| `ground_top_right` | 64×64 | Solid |  |
-| `ground_fill_left` | 64×64 | Solid |  |
-| `ground_fill_right` | 64×64 | Solid |  |
-| `arena_top` | 64×64 | Solid |  |
-| `arena_fill_0` | 64×64 | Solid |  |
-| `arena_fill_1` | 64×64 | Solid |  |
-| `arena_fill_2` | 64×64 | Solid |  |
-
-**Platforms**
-
-| Asset | Size | Collision | Notes |
-|---|---|---|---|
-| `platform_stone_2` | 128×32 | Solid |  |
-| `platform_stone_3` | 192×32 | Solid |  |
-| `platform_stone_5` | 320×32 | Solid |  |
-| `platform_wood_2` | 128×32 | One-way |  |
-| `platform_wood_3` | 192×32 | One-way |  |
-| `platform_talavera_3` | 192×32 | Solid |  |
-| `platform_talavera_4` | 256×32 | Solid |  |
-
-**Obstacles**
-
-| Asset | Size | Collision | Notes |
-|---|---|---|---|
-| `spikes_maguey` | 64×32 | Hazard | hitbox 4,10,56×22 |
-| `nopal` | 64×96 | Hazard | hitbox 10,8,44×88 |
-| `crate` | 64×64 | Solid |  |
-| `pillar` | 64×128 | Solid |  |
-
-**Decor**
-
-| Asset | Size | Collision | Notes |
-|---|---|---|---|
-| `cempasuchil` | 96×48 | — |  |
-| `grass_tuft` | 64×32 | — |  |
-| `agave_plant` | 128×96 | — |  |
-| `papel_picado` | 512×96 | — |  |
-| `talavera_pot` | 64×80 | — |  |
-| `olla` | 64×64 | — |  |
-| `lamp_post` | 48×192 | — |  |
-| `arena_gate` | 256×416 | — |  |
-
-Art note: the cathedral reference (Las Lajas Sanctuary) is in Colombia, so its Gothic silhouette is
-kept for the background sanctuary while the rest of the world uses Mexican elements: adobe villages,
-colonial bell towers with talavera domes, cantera stone, aqueduct, agave, nopal, organ cactus,
-jacaranda, cempasúchil, and papel picado.
+| Tag | Milestone |
+|---|---|
+| `v0.1` | POC version 0.1 |
