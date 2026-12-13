@@ -77,7 +77,7 @@ RoosterGame/
 │   └── README.md               technical documentation for the environment pack
 ├── Builds/
 │   ├── POC/                    playable POC build (Play POC.cmd, RoosterGame/RoosterLevel.exe)
-│   ├── VerticalSlice/          reserved, not built yet
+│   ├── VerticalSlice/          playable Vertical Slice build (Play Vertical Slice.cmd)
 │   └── Final/                  reserved, not built yet
 ├── README.md
 └── .gitignore
@@ -98,6 +98,8 @@ To recreate the POC build, run this from the repository root:
 dotnet publish Source/RoosterLevel.csproj -c Release -r win-x64 --self-contained true -o Builds/POC/RoosterGame
 ```
 
+The Vertical Slice build is made the same way, with `-o Builds/VerticalSlice/RoosterGame`.
+
 You can also open `Source/RoosterLevel.csproj` in Visual Studio and press F5.
 
 ## Branches and milestones
@@ -106,7 +108,7 @@ You can also open `Source/RoosterLevel.csproj` in Visual Studio and press F5.
 |---|---|
 | `master` | Primary branch. Completed milestones are merged here and tagged. |
 | `POC` | Proof of Concept milestone (this version). Tagged **`v0.1`**. |
-| `VerticalSlice` | Next milestone, in development. Not merged into `master` yet. |
+| `VerticalSlice` | Vertical Slice milestone: how-to-play training, level attacks and the breakable vase. Playable build in `Builds/VerticalSlice/`. |
 | `Final` | Reserved for final development. |
 
 | Tag | Milestone |
