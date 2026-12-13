@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace RoosterGame.World
 {
-    // The glowing clay vase at the far right of the level. Hit it once to shatter it
+    // A glowing clay vase (one in the training area, one at the end of the road). Hit it once to shatter it
     // (its own texture is cut into flying shards); the game then fades into the battle.
     public sealed class BreakableVase
     {
@@ -26,12 +26,12 @@ namespace RoosterGame.World
         };
 
         private readonly Texture2D _tex;
-        private readonly Vector2 _position;   // top-left, world pixels
+        private Vector2 _position;            // top-left, world pixels
         private readonly List<Rectangle> _shardSources = new List<Rectangle>();
         private readonly List<Piece> _shards = new List<Piece>();
         private readonly List<Piece> _sparks = new List<Piece>();
         private readonly Random _rng = new Random(7);
-        private float _sparkTimer, _wobble, _flash;
+        private float _sparkTimer, _wobble, _flash, _appear = 1f;   // _appear: 0 -> 1 while dropping in
 
         public bool Broken { get; private set; }
         public float BrokenTime { get; private set; }
@@ -64,13 +64,29 @@ namespace RoosterGame.World
             Broken = false;
             BrokenTime = 0f;
             _wobble = _flash = 0f;
+            _appear = 1f;
             _shards.Clear();
+            _sparks.Clear();
+        }
+
+        /// <summary>Puts an intact vase on <paramref name="floorY"/>, centred on <paramref name="centerX"/>.</summary>
+        public void PlaceAt(float centerX, float floorY)
+        {
+            Reset();
+            _position = new Vector2(MathF.Round(centerX - _tex.Width * Scale / 2f), floorY - _tex.Height * Scale);
+        }
+
+        /// <summary>Pops the vase in: it drops from above with a burst of light.</summary>
+        public void Appear()
+        {
+            _appear = 0f;
+            _flash = 1f;
         }
 
         /// <summary>Breaks the vase if the attack hitbox touches it. Direction +1 = hit from the left.</summary>
         public bool TryHit(Rectangle hitbox, int direction)
         {
-            if (Broken || !hitbox.Intersects(Box)) return false;
+            if (Broken || _appear < 1f || !hitbox.Intersects(Box)) return false;
             Broken = true;
             BrokenTime = 0f;
             _flash = 1f;
@@ -114,12 +130,13 @@ namespace RoosterGame.World
 
         public void Update(float dt, float floorY)
         {
+            _appear = MathF.Min(1f, _appear + dt / 0.45f);
             _flash = MathF.Max(0f, _flash - dt * 3f);
             _wobble = MathF.Max(0f, _wobble - dt);
             if (Broken) BrokenTime += dt;
 
-            // Rising glowing embers while intact.
-            if (!Broken)
+            // Rising glowing embers while intact (and landed).
+            if (!Broken && _appear >= 1f)
             {
                 _sparkTimer -= dt;
                 while (_sparkTimer <= 0f)
@@ -206,11 +223,20 @@ namespace RoosterGame.World
             {
                 float tilt = _wobble > 0 ? MathF.Sin(time * 40f) * 0.06f * (_wobble / 0.25f) : 0f;
                 var origin = new Vector2(_tex.Width / 2f, _tex.Height);
-                var bottom = new Vector2(Center.X, Box.Bottom);
+                // While appearing: fall in from above, then a quick squash on landing.
+                float fall = 1f - MathF.Min(1f, _appear / 0.7f);
+                var bottom = new Vector2(Center.X, Box.Bottom - fall * fall * 320f);
+                var size = new Vector2(Scale);
+                if (_appear > 0.7f && _appear < 1f)
+                {
+                    float squash = MathF.Sin((_appear - 0.7f) / 0.3f * MathF.PI) * 0.2f;
+                    size.X *= 1f + squash;
+                    size.Y *= 1f - squash;
+                }
                 // Warm inner light tint that breathes with the glow.
                 float pulse = 0.5f + 0.5f * MathF.Sin(time * 3f);
                 Color tint = Color.Lerp(Color.White, new Color(255, 225, 170), pulse * 0.5f);
-                sb.Draw(_tex, bottom, null, tint, tilt, origin, Scale, SpriteEffects.None, 0f);
+                sb.Draw(_tex, bottom, null, tint, tilt, origin, size, SpriteEffects.None, 0f);
             }
 
             foreach (Piece p in _shards)

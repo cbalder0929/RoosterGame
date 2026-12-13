@@ -55,7 +55,10 @@ namespace RoosterGame.UI
             _active = true;
         }
 
-        public void Stop() => _active = false;
+        public void Stop() { _active = false; _steps = null; }
+
+        /// <summary>True once every step has been done (the training vase appears then).</summary>
+        public bool Finished => _steps != null && _index >= _steps.Length;
 
         public void ReportMove(float distance) => _moved += MathF.Abs(distance);
 
@@ -100,7 +103,7 @@ namespace RoosterGame.UI
 
             if (_index >= _steps.Length)
             {
-                DrawBox(sb, pixel, font, "READY!", "FOLLOW THE ROAD", "TO THE GLOWING VASE >", _alpha);
+                DrawBox(sb, pixel, font, "TRAINING DONE!", "BREAK THE GLOWING VASE", "TO START THE FIGHT", _alpha);
                 return;
             }
 

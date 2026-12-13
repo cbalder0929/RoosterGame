@@ -42,8 +42,9 @@ Controls: **A/D or Left/Right** to run, **Space/W/Up** to jump (hold for higher)
 open the pause menu. A step-by-step "How to play" box (`Code/UI/TutorialHud.cs`) teaches these at the
 start of the level; each step stays up until you have done what it asks.
 
-The game opens on a main menu (Start, Fight Now, Controls, Quit). At the far right end of the level a
-glowing clay vase waits (`Code/World/BreakableVase.cs`); walk up to it, attack it, and when it shatters
+The game opens on a main menu (Start, Fight Now, Controls, Quit). As soon as the how-to-play training
+is finished, a glowing clay vase (`Code/World/BreakableVase.cs`) drops in just ahead of the rooster;
+another one waits at the far right end of the level. Attack either one, and when it shatters
 you are taken to the battle room (`Code/Battle/`), where you fight a rival rooster:
 **J** peck (fast), **K** spur kick (slow, strong), hold **S** to block, **W** to jump. Both roosters have
 health bars; the fight ends in a K.O. and a result menu (Rematch / Back to Level / Main Menu).
