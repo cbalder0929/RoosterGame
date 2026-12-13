@@ -86,9 +86,7 @@ namespace RoosterGame.UI
             int top = ContentTop();
             int bottom = _itemRects.Count > 0 ? _itemRects[^1].Bottom : top + 200;
             var panel = new Rectangle(640 - 330, top - 36, 660, bottom - top + 72);
-            sb.Draw(pixel, panel, new Color(34, 18, 40) * 0.92f);
-            DrawFrame(sb, pixel, panel, new Color(212, 160, 60), 4);
-            DrawFrame(sb, pixel, new Rectangle(panel.X + 10, panel.Y + 10, panel.Width - 20, panel.Height - 20), new Color(170, 40, 40), 2);
+            DrawPanel(sb, pixel, panel);
 
             int y = top;
             font.DrawCentered(sb, Title, new Vector2(640, y + TitleScale * 7 / 2f), TitleScale, TitleColor);
@@ -113,6 +111,19 @@ namespace RoosterGame.UI
                 font.DrawCentered(sb, label, new Vector2(640, r.Center.Y + bob), ItemScale,
                                   sel ? Color.White : new Color(220, 200, 170));
             }
+        }
+
+        // Shared look of every menu / tutorial box: dark plum panel, gold outer frame, red inner frame.
+        public static readonly Color PanelColor = new Color(34, 18, 40);
+        public static readonly Color GoldColor = new Color(212, 160, 60);
+        public static readonly Color RedColor = new Color(170, 40, 40);
+        public static readonly Color TextColor = new Color(240, 228, 200);
+
+        public static void DrawPanel(SpriteBatch sb, Texture2D pixel, Rectangle panel, float alpha = 1f)
+        {
+            sb.Draw(pixel, panel, PanelColor * (0.92f * alpha));
+            DrawFrame(sb, pixel, panel, GoldColor * alpha, 4);
+            DrawFrame(sb, pixel, new Rectangle(panel.X + 10, panel.Y + 10, panel.Width - 20, panel.Height - 20), RedColor * alpha, 2);
         }
 
         public static void DrawFrame(SpriteBatch sb, Texture2D px, Rectangle r, Color c, int t)

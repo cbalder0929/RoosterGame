@@ -9,9 +9,11 @@ using RoosterGame.World;
 
 namespace RoosterGame
 {
-    // Main menu -> platforming level -> (walk off the right edge) -> battle room vs. a rival rooster.
+    // Main menu -> platforming level -> (break a glowing vase) -> battle room vs. a rival rooster.
+    // A vase drops in right after the how-to-play training is done; another waits at the far right of the road.
     //   Program.cs:  using var game = new RoosterGame.ExampleGame(); game.Run();
-    // Level controls: A/D or arrows to run, Space/W/Up to jump, F1 = collision debug, R = respawn, Esc = menu.
+    // Level controls: A/D or arrows to run, Space/W/Up to jump, J peck, K kick, S block,
+    //                 F1 = collision debug, R = respawn, Esc = menu.
     // Battle controls: A/D move, W jump, J peck, K kick, S block, Esc = menu.
     public class ExampleGame : Game
     {
@@ -39,6 +41,12 @@ namespace RoosterGame
         // Where "Back to level" drops you: on the grass just before the arena.
         private const int ReturnX = 9000;
 
+        // The glowing vase sits this far from the right end of the level.
+        private const int VaseFromRightEdge = 130;
+        private const float VasePromptDistance = 420f;   // show "attack the vase" within this range
+        private const float VaseBreakToBattle = 1.1f;    // seconds of shattering before the fade
+        private const float TrainingVaseAhead = 320f;    // training vase drops this far in front of the rooster
+
         private readonly GraphicsDeviceManager _graphics;
         private SpriteBatch _sb;
         private RenderTarget2D _target;
@@ -57,6 +65,17 @@ namespace RoosterGame
         private Vector2 _pos, _vel;
         private bool _grounded, _facingLeft, _debug, _inArena;
         private float _coyote, _buffer;
+
+        // Level attacks (same timings as the battle) - used to break the vase.
+        private AttackKind _attack;
+        private AttackSpec _attackSpec;
+        private float _attackTime;
+        private bool _blocking;
+
+        private BreakableVase _vase;           // end of the road
+        private BreakableVase _trainingVase;   // appears once the tutorial is finished
+        private bool _trainingVaseShown;
+        private readonly TutorialHud _tutorial = new TutorialHud();
 
         // Screens, overlays and fades
         private Screen _screen = Screen.MainMenu;
@@ -93,6 +112,9 @@ namespace RoosterGame
 
             _level = Level.Load(Content);
             _level.ArenaEntered += () => _inArena = true;
+            _vase = new BreakableVase(Content.Load<Texture2D>("Environment/Decor/olla"),
+                                      _level.Width - VaseFromRightEdge, _level.Data.GroundY);
+            _trainingVase = new BreakableVase(Content.Load<Texture2D>("Environment/Decor/olla"), _level.Spawn.X, _level.Data.GroundY);
             _battle.Load(Content, _rooster, _pixel, _soft, _font);
             _battle.Finished += OnBattleFinished;
 
@@ -103,7 +125,7 @@ namespace RoosterGame
         private void BuildMenus()
         {
             _mainMenu = new Menu("EL CAMINO AL PALENQUE") { DimBackground = false }
-                .Add("START", () => FadeTo(() => { Respawn(); _screen = Screen.Level; }))
+                .Add("START", () => FadeTo(() => { Respawn(); _tutorial.Start(); _screen = Screen.Level; }))
                 .Add("FIGHT NOW", () => FadeTo(StartBattle))
                 .Add("CONTROLS", () => { _rootMenu = _controlsMenu; _controlsMenu.ResetSelection(); })
                 .Add("QUIT", Exit);
@@ -124,7 +146,7 @@ namespace RoosterGame
 
             _levelPause = new Menu("PAUSED") { OnBack = CloseOverlay }
                 .Add("RESUME", CloseOverlay)
-                .Add("RESTART LEVEL", () => FadeTo(() => { CloseOverlay(); Respawn(); }))
+                .Add("RESTART LEVEL", () => FadeTo(() => { CloseOverlay(); Respawn(); _tutorial.Start(); }))
                 .Add("MAIN MENU", GoToMainMenu)
                 .Add("QUIT GAME", Exit);
 
@@ -172,6 +194,7 @@ namespace RoosterGame
         private void StartBattle()
         {
             CloseOverlay();
+            _tutorial.Stop();
             _battle.Start();
             _screen = Screen.Battle;
         }
@@ -181,9 +204,13 @@ namespace RoosterGame
             CloseOverlay();
             _inArena = false;
             _level.ResetArena();
+            _vase.Reset();
+            HideTrainingVase();
             _pos = new Vector2(ReturnX, _level.Data.GroundY - PlayerSize.Y);
             _vel = Vector2.Zero;
             _facingLeft = false;
+            _attack = AttackKind.None;
+            _blocking = false;
             _camera.SnapTo(_pos, _level);
             _screen = Screen.Level;
         }
@@ -203,8 +230,12 @@ namespace RoosterGame
         {
             _inArena = false;
             _level.ResetArena();
+            _vase.Reset();
+            HideTrainingVase();
             _pos = new Vector2(_level.Spawn.X, _level.Spawn.Y - PlayerSize.Y);
             _vel = Vector2.Zero;
+            _attack = AttackKind.None;
+            _blocking = false;
             _camera.SnapTo(_pos, _level);
         }
 
@@ -272,19 +303,24 @@ namespace RoosterGame
             if (_input.Pressed(Keys.F1)) _debug = !_debug;
             if (_input.Pressed(Keys.R)) Respawn();
 
-            // --- input -> velocity
+            UpdateAttack(dt);
+
+            // --- input -> velocity (planted on the ground while blocking or attacking)
+            bool rooted = _blocking || (_attack != AttackKind.None && _grounded);
             float dir = 0;
             if (_input.Down(Keys.A, Keys.Left)) dir -= 1;
             if (_input.Down(Keys.D, Keys.Right)) dir += 1;
+            if (dir != 0 && _attack == AttackKind.None) _facingLeft = dir < 0;
+            if (rooted) dir = 0;
             _vel.X = dir * RunSpeed;
-            if (dir != 0) _facingLeft = dir < 0;
 
             _coyote = _grounded ? CoyoteTime : _coyote - dt;
             _buffer = _input.Pressed(Keys.Space, Keys.W, Keys.Up) ? JumpBuffer : _buffer - dt;
-            if (_buffer > 0 && _coyote > 0)
+            if (_buffer > 0 && _coyote > 0 && !rooted)
             {
                 _vel.Y = JumpVelocity;
                 _buffer = _coyote = 0;
+                _tutorial.Report(TutorialAction.Jump);
             }
             bool jumpHeld = _input.Down(Keys.Space, Keys.W, Keys.Up);
             if (!jumpHeld && _vel.Y < 0) _vel.Y += Gravity * dt;   // short hop when released early
@@ -292,23 +328,131 @@ namespace RoosterGame
             _vel.Y = MathF.Min(_vel.Y + Gravity * dt, MaxFallSpeed);
 
             // --- move + collide
+            float startX = _pos.X;
             MoveResult r = PlatformerPhysics.Move(_level, ref _pos, ref _vel, PlayerSize, dt);
             _grounded = r.Grounded;
+            _tutorial.ReportMove(_pos.X - startX);
             if (r.TouchedHazard || r.FellOut) Respawn();
 
             UpdateAnimation(dt);
+            _tutorial.Update(dt);
 
             _level.Update(PlatformerPhysics.Box(_pos, PlayerSize));
             _camera.Follow(_pos + PlayerSize.ToVector2() / 2f, _level, dt);
 
-            // Reached the right edge of the level -> into the battle room.
-            if (_pos.X + PlayerSize.X >= _level.Width - 4)
+            // Training done -> a glowing vase drops in just ahead of the rooster.
+            if (!_trainingVaseShown && _tutorial.Finished) ShowTrainingVase();
+
+            // Glowing vases: attack one to break it, then fade into the battle room.
+            UpdateVase(_vase, dt);
+            if (_trainingVaseShown) UpdateVase(_trainingVase, dt);
+        }
+
+        private void UpdateVase(BreakableVase vase, float dt)
+        {
+            if (!vase.Broken && TryGetAttackHitbox(out Rectangle hitbox))
+                vase.TryHit(hitbox, _facingLeft ? -1 : 1);
+            if (!vase.Broken && DistanceTo(vase) < 140f) vase.Nudge();
+            vase.Update(dt, _level.Data.GroundY);
+            if (vase.Broken && vase.BrokenTime >= VaseBreakToBattle)
                 FadeTo(StartBattle);
+        }
+
+        private void HideTrainingVase()
+        {
+            _trainingVaseShown = false;
+            _trainingVase.Reset();
+        }
+
+        private void ShowTrainingVase()
+        {
+            _trainingVaseShown = true;
+            _trainingVase.PlaceAt(FindTrainingVaseX(), _level.Data.GroundY);
+            _trainingVase.Appear();
+        }
+
+        /// <summary>A spot on flat ground near the rooster (ahead first, then behind), clear of crates, pits and the arena.</summary>
+        private float FindTrainingVaseX()
+        {
+            float playerX = _pos.X + PlayerSize.X / 2f;
+            int ahead = _facingLeft ? -1 : 1;
+            float[] offsets = { TrainingVaseAhead, TrainingVaseAhead + 140f, TrainingVaseAhead - 100f, TrainingVaseAhead + 280f };
+            foreach (int side in new[] { ahead, -ahead })
+                foreach (float offset in offsets)
+                {
+                    float x = playerX + side * offset;
+                    if (IsClearVaseSpot(x)) return x;
+                }
+            return _level.Spawn.X + 400f;   // fallback: the open grass at the start
+        }
+
+        private bool IsClearVaseSpot(float centerX)
+        {
+            int floor = _level.Data.GroundY;
+            if (centerX < 160 || centerX > _level.ArenaBounds.Left - 200) return false;
+            var box = new Rectangle((int)centerX - 64, floor - 128, 128, 128);
+            bool leftFoot = false, rightFoot = false;
+            foreach (Rectangle s in _level.Solids)
+            {
+                if (s.Intersects(box)) return false;
+                if (s.Top == floor && s.Contains((int)centerX - 56, floor + 1)) leftFoot = true;
+                if (s.Top == floor && s.Contains((int)centerX + 56, floor + 1)) rightFoot = true;
+            }
+            foreach (Rectangle h in _level.Hazards)
+                if (h.Intersects(new Rectangle(box.X - 40, box.Y, box.Width + 80, box.Height + 8))) return false;
+            return leftFoot && rightFoot;
+        }
+
+        private float DistanceTo(BreakableVase vase) => MathF.Abs(_pos.X + PlayerSize.X / 2f - vase.Center.X);
+
+        /// <summary>The intact vase closest to the rooster (the training vase only once it has appeared).</summary>
+        private BreakableVase NearestVase()
+        {
+            if (!_trainingVaseShown) return _vase;
+            if (_vase.Broken) return _trainingVase;
+            if (_trainingVase.Broken) return _vase;
+            return DistanceTo(_trainingVase) <= DistanceTo(_vase) ? _trainingVase : _vase;
+        }
+
+        private void UpdateAttack(float dt)
+        {
+            if (_attack != AttackKind.None)
+            {
+                _attackTime += dt;
+                if (_attackTime >= _attackSpec.Total) _attack = AttackKind.None;
+            }
+
+            _blocking = _attack == AttackKind.None && _grounded && _input.Down(Keys.S);
+            _tutorial.ReportBlock(_blocking, dt);
+            if (_attack != AttackKind.None || _blocking) return;
+
+            if (_input.Pressed(Keys.J)) StartAttack(AttackKind.Peck, AttackSpec.Peck);
+            else if (_input.Pressed(Keys.K)) StartAttack(AttackKind.Kick, AttackSpec.Kick);
+        }
+
+        private void StartAttack(AttackKind kind, AttackSpec spec)
+        {
+            _attack = kind;
+            _attackSpec = spec;
+            _attackTime = 0f;
+            _tutorial.Report(kind == AttackKind.Peck ? TutorialAction.Peck : TutorialAction.Kick);
+        }
+
+        /// <summary>Same reach as the battle attacks, while the attack is in its active window.</summary>
+        private bool TryGetAttackHitbox(out Rectangle hitbox)
+        {
+            hitbox = Rectangle.Empty;
+            if (_attack == AttackKind.None) return false;
+            if (_attackTime < _attackSpec.Windup || _attackTime > _attackSpec.Windup + _attackSpec.Active) return false;
+            Rectangle b = PlatformerPhysics.Box(_pos, PlayerSize);
+            int x = _facingLeft ? b.Left - (int)_attackSpec.Range + 8 : b.Right - 8;
+            hitbox = new Rectangle(x, b.Top + (int)_attackSpec.Top, (int)_attackSpec.Range, (int)_attackSpec.Height);
+            return true;
         }
 
         private void UpdateAnimation(float dt)
         {
-            if (!_grounded)
+            if (!_grounded || (_attack == AttackKind.Kick && _attackTime >= _attackSpec.Windup))
             {
                 _frame = AirFrame;
                 _animTime = 0f;
@@ -376,24 +520,74 @@ namespace RoosterGame
             _level.DrawBackground(_sb, _camera);
             _level.DrawWorld(_sb, _camera);
 
+            // Glowing vase: additive halo first, then the clay itself.
+            _sb.Begin(transformMatrix: _camera.Transform, samplerState: SamplerState.LinearClamp, blendState: BreakableVase.GlowBlend);
+            _vase.DrawGlow(_sb, _soft, _totalTime);
+            if (_trainingVaseShown) _trainingVase.DrawGlow(_sb, _soft, _totalTime);
+            _sb.End();
+            _sb.Begin(transformMatrix: _camera.Transform, samplerState: SamplerState.PointClamp);
+            _vase.Draw(_sb, _pixel, _totalTime);
+            if (_trainingVaseShown) _trainingVase.Draw(_sb, _pixel, _totalTime);
+            _sb.End();
+
             _sb.Begin(transformMatrix: _camera.Transform, samplerState: SamplerState.LinearClamp);
             DrawPlayer();
             if (_debug)
             {
                 _level.DrawDebug(_sb, _pixel);
                 _sb.Draw(_pixel, PlatformerPhysics.Box(_pos, PlayerSize), Color.Yellow * 0.35f);
+                _sb.Draw(_pixel, _vase.Box, Color.Orange * 0.3f);
+                if (_trainingVaseShown) _sb.Draw(_pixel, _trainingVase.Box, Color.Orange * 0.3f);
+                if (TryGetAttackHitbox(out Rectangle hb)) _sb.Draw(_pixel, hb, Color.Red * 0.4f);
             }
             _sb.End();
 
             _level.DrawForeground(_sb, _camera);
 
-            if (_inArena && _overlay == null)
+            if (_overlay != null) return;
+            _sb.Begin(samplerState: SamplerState.PointClamp);
+            BreakableVase nearest = NearestVase();
+            bool promptUp = !nearest.Broken && DistanceTo(nearest) <= VasePromptDistance;
+            // The "training done" box steps aside once the vase's own prompt is showing.
+            if (!_inArena && !(promptUp && _tutorial.Finished)) _tutorial.Draw(_sb, _pixel, _font);
+            DrawVasePrompt(nearest);
+            _sb.End();
+        }
+
+        private void DrawVasePrompt(BreakableVase vase)
+        {
+            if (vase.Broken) return;
+            float pulse = 0.65f + 0.35f * MathF.Sin(_totalTime * 5f);
+            float distance = DistanceTo(vase);
+
+            if (distance > VasePromptDistance)
             {
-                _sb.Begin(samplerState: SamplerState.PointClamp);
-                float pulse = 0.65f + 0.35f * MathF.Sin(_totalTime * 5f);
-                _font.DrawCentered(_sb, "THE PALENQUE AWAITS - KEEP WALKING RIGHT >", new Vector2(VirtualWidth / 2, 130), 3,
-                                   new Color(255, 214, 92) * pulse);
-                _sb.End();
+                if (_inArena)
+                    _font.DrawCentered(_sb, "THE PALENQUE AWAITS - FIND THE GLOWING VASE >", new Vector2(VirtualWidth / 2, 130), 3,
+                                       new Color(255, 214, 92) * pulse);
+                return;
+            }
+
+            // Menu-style box hanging above the vase; fades in as the rooster walks up.
+            float alpha = MathHelper.Clamp((VasePromptDistance - distance) / 120f, 0f, 1f);
+            int vaseX = (int)(vase.Center.X - MathF.Round(_camera.Position.X));
+            const int width = 600, height = 150;
+            int cx = Math.Clamp(vaseX, width / 2 + 8, VirtualWidth - width / 2 - 8);
+            var panel = new Rectangle(cx - width / 2, vase.Box.Top - 290, width, height);
+            Menu.DrawPanel(_sb, _pixel, panel, alpha);
+
+            Color title = Color.Lerp(new Color(255, 214, 92), Color.White, (pulse - 0.65f) / 0.35f * 0.5f);
+            _font.DrawCentered(_sb, "ATTACK THE VASE!", new Vector2(cx, panel.Y + 48), 5, title * alpha);
+            TutorialHud.DrawKeyLine(_sb, _pixel, _font, "J", "PECK", new Vector2(cx - 130, panel.Y + 108), 3, alpha);
+            TutorialHud.DrawKeyLine(_sb, _pixel, _font, "K", "SPUR KICK", new Vector2(cx + 100, panel.Y + 108), 3, alpha);
+
+            // Bobbing arrow pointing down at the vase.
+            int ay = vase.Box.Top - 112 + (int)(MathF.Sin(_totalTime * 6f) * 8f);
+            for (int i = 0; i < 6; i++)
+            {
+                int w = 36 - i * 6;
+                _sb.Draw(_pixel, new Rectangle(vaseX - w / 2 + 3, ay + i * 6 + 3, w, 6), Color.Black * (0.5f * alpha));
+                _sb.Draw(_pixel, new Rectangle(vaseX - w / 2, ay + i * 6, w, 6), new Color(255, 214, 92) * alpha);
             }
         }
 
@@ -408,10 +602,47 @@ namespace RoosterGame
             // Sprite faces right; feet line up with the bottom of the hitbox.
             int frameW = _rooster.Width / RoosterFrameCount, frameH = _rooster.Height;
             var src = new Rectangle(_frame * frameW, 0, frameW, frameH);
-            int drawW = frameW * RoosterDrawHeight / frameH;
-            var dest = new Rectangle(box.Center.X - drawW / 2, box.Bottom - RoosterDrawHeight + 4, drawW, RoosterDrawHeight);
-            _sb.Draw(_rooster, dest, src, Color.White, 0f, Vector2.Zero,
+            float s = RoosterDrawHeight / (float)frameH;
+            var scale = new Vector2(s, s);
+
+            // Same attack / block poses as the battle fighters.
+            int f = _facingLeft ? -1 : 1;
+            float rotation = 0f;
+            var offset = Vector2.Zero;
+            if (_attack == AttackKind.Peck)
+            {
+                bool active = _attackTime >= _attackSpec.Windup;
+                rotation = active ? f * 0.38f : -f * 0.15f;
+                if (active) offset.X = f * 14f;
+            }
+            else if (_attack == AttackKind.Kick)
+            {
+                if (_attackTime < _attackSpec.Windup)
+                {
+                    rotation = -f * 0.12f;
+                    scale.Y *= 0.9f;      // crouch + gold glint before the kick
+                    float a = 0.35f + 0.35f * MathF.Sin(_attackTime * 60f);
+                    _sb.Draw(_soft, new Rectangle(box.Center.X - 70, box.Bottom - 60, 140, 70), new Color(255, 210, 80) * a);
+                }
+                else
+                {
+                    rotation = -f * 0.28f;
+                    offset = new Vector2(f * 18f, -16f);
+                }
+            }
+            else if (_blocking) { rotation = -f * 0.1f; scale.Y *= 0.93f; }
+
+            _sb.Draw(_rooster, new Vector2(box.Center.X, box.Bottom + 4) + offset, src, Color.White, rotation,
+                     new Vector2(frameW / 2f, frameH), scale,
                      _facingLeft ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0f);
+
+            if (_blocking)
+            {
+                // Feathered guard in front of the body.
+                int gx = _facingLeft ? box.Left - 26 : box.Right - 6;
+                _sb.Draw(_soft, new Rectangle(gx, box.Top - 4, 32, box.Height), new Color(150, 220, 255) * 0.4f);
+                _sb.Draw(_pixel, new Rectangle(gx + 14, box.Top + 6, 4, box.Height - 16), Color.White * 0.4f);
+            }
         }
 
         private static Texture2D CreateSoftCircle(GraphicsDevice device, int size)
