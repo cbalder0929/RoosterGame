@@ -1,7 +1,25 @@
+# --- Build output from development (the playable builds in Builds/ ARE committed) ---
+Source/bin/
+Source/obj/
 bin/
 obj/
+*.pdb
+
+# --- IDE / tooling ---
 .vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
 .local/
+
+# --- Python tool environments ---
 .venv/
 __pycache__/
-*.user
+*.pyc
+
+# --- OS clutter ---
+Thumbs.db
+Desktop.ini
+.DS_Store
