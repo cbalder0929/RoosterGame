@@ -66,6 +66,7 @@ resized; the game keeps a 1280×720 frame and adds letterboxing as needed.
 
 ```text
 RoosterGame/
+├── assets/                     original source art (rooster sprite sheet, reference scene)
 ├── Source/                     MonoGame project (open RoosterLevel.csproj in Visual Studio)
 │   ├── RoosterLevel.csproj     project file
 │   ├── Program.cs              entry point

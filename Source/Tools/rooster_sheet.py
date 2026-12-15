@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "Embroidered Rooster Walking Sprite Sheet.png"
+SRC = ROOT.parent / "assets" / "Embroidered Rooster Walking Sprite Sheet.png"
 DST = ROOT / "Content" / "Characters" / "rooster_walk.png"
 CELL, COLS, ROWS = 512, 3, 2
 CROP = (26, 16, 506, 484)   # union of all frame bounds + small margin (480x468)
