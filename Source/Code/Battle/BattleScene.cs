@@ -33,16 +33,18 @@ namespace RoosterGame.Battle
         private readonly List<Particle> _particles = new List<Particle>();
         private readonly List<FloatingText> _texts = new List<FloatingText>();
 
-        private Texture2D _backdrop, _floorTop, _pixel, _soft, _rooster;
+        private Texture2D _backdrop, _floorTop, _pixel, _soft, _rooster, _roosterBlock, _roosterKick;
         private readonly Texture2D[] _floorFill = new Texture2D[3];
         private PixelFont _font;
 
-        public void Load(ContentManager content, Texture2D rooster, Texture2D pixel, Texture2D soft, PixelFont font)
+        public void Load(ContentManager content, Texture2D rooster, Texture2D roosterBlock, Texture2D roosterKick, Texture2D pixel, Texture2D soft, PixelFont font)
         {
             _backdrop = content.Load<Texture2D>("Environment/Backgrounds/arena_backdrop");
             _floorTop = content.Load<Texture2D>("Environment/Tiles/arena_top");
             for (int i = 0; i < 3; i++) _floorFill[i] = content.Load<Texture2D>("Environment/Tiles/arena_fill_" + i);
             _rooster = rooster;
+            _roosterBlock = roosterBlock;
+            _roosterKick = roosterKick;
             _pixel = pixel;
             _soft = soft;
             _font = font;
@@ -235,8 +237,8 @@ namespace RoosterGame.Battle
             // Fighting ring markings on the floor.
             sb.Draw(_soft, new Rectangle(220, (int)FloorY - 18, ScreenW - 440, 40), new Color(255, 220, 150) * 0.18f);
 
-            Rival.Draw(sb, _rooster, _pixel, _soft, FloorY);
-            Player.Draw(sb, _rooster, _pixel, _soft, FloorY);
+            Rival.Draw(sb, _rooster, _roosterBlock, _roosterKick, _pixel, _soft, FloorY);
+            Player.Draw(sb, _rooster, _roosterBlock, _roosterKick, _pixel, _soft, FloorY);
 
             foreach (var p in _particles)
             {

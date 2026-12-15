@@ -52,6 +52,7 @@ namespace RoosterGame
         private RenderTarget2D _target;
         private Texture2D _pixel, _soft;
         private Texture2D _rooster;   // walk-cycle strip; falls back to a red box if missing
+        private Texture2D _roosterBlock, _roosterKick;
         private PixelFont _font;
         private readonly InputState _input = new InputState();
         private Rectangle _letterbox;
@@ -71,6 +72,7 @@ namespace RoosterGame
         private AttackSpec _attackSpec;
         private float _attackTime;
         private bool _blocking;
+        private float _blockTime;     // how long the current block has been held
 
         private BreakableVase _vase;           // end of the road
         private BreakableVase _trainingVase;   // appears once the tutorial is finished
@@ -109,13 +111,15 @@ namespace RoosterGame
             _soft = CreateSoftCircle(GraphicsDevice, 64);
             _font = new PixelFont(_pixel);
             try { _rooster = Content.Load<Texture2D>("Characters/rooster_walk"); } catch (ContentLoadException) { _rooster = null; }
+            _roosterKick = Content.Load<Texture2D>("Characters/rooster_kick");
+            _roosterBlock = Content.Load<Texture2D>("Characters/rooster_block");
 
             _level = Level.Load(Content);
             _level.ArenaEntered += () => _inArena = true;
             _vase = new BreakableVase(Content.Load<Texture2D>("Environment/Decor/olla"),
                                       _level.Width - VaseFromRightEdge, _level.Data.GroundY);
             _trainingVase = new BreakableVase(Content.Load<Texture2D>("Environment/Decor/olla"), _level.Spawn.X, _level.Data.GroundY);
-            _battle.Load(Content, _rooster, _pixel, _soft, _font);
+            _battle.Load(Content, _rooster, _roosterBlock, _roosterKick, _pixel, _soft, _font);
             _battle.Finished += OnBattleFinished;
 
             BuildMenus();
@@ -452,6 +456,7 @@ namespace RoosterGame
 
         private void UpdateAnimation(float dt)
         {
+            _blockTime = _blocking ? _blockTime + dt : 0f;
             if (!_grounded || (_attack == AttackKind.Kick && _attackTime >= _attackSpec.Windup))
             {
                 _frame = AirFrame;
@@ -602,37 +607,40 @@ namespace RoosterGame
             // Sprite faces right; feet line up with the bottom of the hitbox.
             int frameW = _rooster.Width / RoosterFrameCount, frameH = _rooster.Height;
             var src = new Rectangle(_frame * frameW, 0, frameW, frameH);
-            float s = RoosterDrawHeight / (float)frameH;
+            Texture2D sheet = _rooster;
+            bool pecking = _attack == AttackKind.Peck;
+            if (_blocking || pecking)
+            {
+                sheet = _roosterBlock;
+                src = pecking ? BlockAnimation.PeckSource(sheet, _attackTime) : BlockAnimation.Source(sheet, _blockTime);
+                frameW = src.Width;
+                frameH = src.Height;
+            }
+            if (_attack == AttackKind.Kick)
+            {
+                sheet = _roosterKick;
+                src = KickAnimation.Source(sheet, _attackTime);
+                frameW = src.Width;
+                frameH = src.Height;
+            }
+            float s = RoosterDrawHeight / (float)(_attack == AttackKind.Kick ? KickAnimation.ReferenceHeight : frameH);
             var scale = new Vector2(s, s);
 
-            // Same attack / block poses as the battle fighters.
+            // Same attack poses as the battle fighters.
             int f = _facingLeft ? -1 : 1;
             float rotation = 0f;
             var offset = Vector2.Zero;
-            if (_attack == AttackKind.Peck)
+            if (pecking)
             {
-                bool active = _attackTime >= _attackSpec.Windup;
-                rotation = active ? f * 0.38f : -f * 0.15f;
-                if (active) offset.X = f * 14f;
+                if (_attackTime >= _attackSpec.Windup) offset.X = f * 14f;
             }
-            else if (_attack == AttackKind.Kick)
+            else if (_attack == AttackKind.Kick && _attackTime < _attackSpec.Windup)
             {
-                if (_attackTime < _attackSpec.Windup)
-                {
-                    rotation = -f * 0.12f;
-                    scale.Y *= 0.9f;      // crouch + gold glint before the kick
-                    float a = 0.35f + 0.35f * MathF.Sin(_attackTime * 60f);
-                    _sb.Draw(_soft, new Rectangle(box.Center.X - 70, box.Bottom - 60, 140, 70), new Color(255, 210, 80) * a);
-                }
-                else
-                {
-                    rotation = -f * 0.28f;
-                    offset = new Vector2(f * 18f, -16f);
-                }
+                float a = 0.35f + 0.35f * MathF.Sin(_attackTime * 60f);
+                _sb.Draw(_soft, new Rectangle(box.Center.X - 70, box.Bottom - 60, 140, 70), new Color(255, 210, 80) * a);
             }
-            else if (_blocking) { rotation = -f * 0.1f; scale.Y *= 0.93f; }
 
-            _sb.Draw(_rooster, new Vector2(box.Center.X, box.Bottom + 4) + offset, src, Color.White, rotation,
+            _sb.Draw(sheet, new Vector2(box.Center.X, box.Bottom + 4) + offset, src, Color.White, rotation,
                      new Vector2(frameW / 2f, frameH), scale,
                      _facingLeft ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0f);
 

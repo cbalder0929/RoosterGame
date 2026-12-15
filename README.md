@@ -7,6 +7,13 @@ fight a rival rooster, **El Gallo Negro**.
 
 This branch (`POC`, tag `v0.1`) is the **Proof of Concept** milestone.
 
+## Play the Final build (no Visual Studio needed)
+
+1. On GitHub switch to the **`Final`** branch, choose **Code → Download ZIP**, then extract the ZIP.
+2. Open `Builds/Final/` and double-click **`RoosterLevel.exe`** (the MonoGame icon).
+
+To run it from the code instead, open **`RoosterGame.sln`** in Visual Studio and press the play button (F5).
+
 ## Play the POC (no Visual Studio needed)
 
 1. Download or clone this repository on the `POC` branch (or the `v0.1` tag).
@@ -79,7 +86,8 @@ RoosterGame/
 ├── Builds/
 │   ├── POC/                    playable POC build (Play POC.cmd, RoosterGame/RoosterLevel.exe)
 │   ├── VerticalSlice/          playable Vertical Slice build (Play Vertical Slice.cmd)
-│   └── Final/                  reserved, not built yet
+│   └── Final/                  playable Final build (RoosterLevel.exe)
+├── RoosterGame.sln             open this in Visual Studio and press F5
 ├── README.md
 └── .gitignore
 ```
@@ -101,7 +109,13 @@ dotnet publish Source/RoosterLevel.csproj -c Release -r win-x64 --self-contained
 
 The Vertical Slice build is made the same way, with `-o Builds/VerticalSlice/RoosterGame`.
 
-You can also open `Source/RoosterLevel.csproj` in Visual Studio and press F5.
+The Final build packs the runtime into a single `.exe`:
+
+```powershell
+dotnet publish Source/RoosterLevel.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o Builds/Final
+```
+
+You can also open `RoosterGame.sln` in Visual Studio and press F5.
 
 ## Branches and milestones
 
@@ -110,7 +124,7 @@ You can also open `Source/RoosterLevel.csproj` in Visual Studio and press F5.
 | `master` | Primary branch. Completed milestones are merged here and tagged. |
 | `POC` | Proof of Concept milestone (this version). Tagged **`v0.1`**. |
 | `VerticalSlice` | Vertical Slice milestone: how-to-play training, level attacks and the breakable vase. Playable build in `Builds/VerticalSlice/`. |
-| `Final` | Reserved for final development. |
+| `Final` | Final milestone. Playable build in `Builds/Final/`. |
 
 | Tag | Milestone |
 |---|---|

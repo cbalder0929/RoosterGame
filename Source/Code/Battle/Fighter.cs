@@ -69,7 +69,7 @@ namespace RoosterGame.Battle
         private bool _attackConnected;
 
         private float _hitstun, _blockstun, _flash, _blockFlash;
-        private float _animTime;
+        private float _animTime, _blockTime;
         private int _frame = IdleFrame;
         private float _koTime;
 
@@ -88,7 +88,7 @@ namespace RoosterGame.Battle
             FacingLeft = facingLeft;
             Health = ShownHealth = MaxHealth;
             Attack = AttackKind.None;
-            _hitstun = _blockstun = _flash = _blockFlash = _trailDelay = _koTime = 0f;
+            _hitstun = _blockstun = _flash = _blockFlash = _trailDelay = _koTime = _blockTime = 0f;
             Blocking = false;
             Grounded = true;
         }
@@ -172,6 +172,7 @@ namespace RoosterGame.Battle
 
         private void UpdateAnimation(float dt)
         {
+            _blockTime = Blocking ? _blockTime + dt : 0f;
             if (!Grounded) { _frame = AirFrame; _animTime = 0; }
             else if (MathF.Abs(Velocity.X) > 20f && CanAct)
             {
@@ -234,7 +235,7 @@ namespace RoosterGame.Battle
 
         // ------------------------------------------------------------------ drawing
 
-        public void Draw(SpriteBatch sb, Texture2D sheet, Texture2D pixel, Texture2D soft, float floorY)
+        public void Draw(SpriteBatch sb, Texture2D sheet, Texture2D blockSheet, Texture2D kickSheet, Texture2D pixel, Texture2D soft, float floorY)
         {
             Rectangle box = Box;
 
@@ -251,7 +252,22 @@ namespace RoosterGame.Battle
 
             int frameW = sheet.Width / FrameCount, frameH = sheet.Height;
             var src = new Rectangle(_frame * frameW, 0, frameW, frameH);
-            float scale = DrawHeight / (float)frameH;
+            bool pecking = Attack == AttackKind.Peck;
+            if (!IsKO && (pecking || (Blocking && _hitstun <= 0)))
+            {
+                sheet = blockSheet;
+                src = pecking ? BlockAnimation.PeckSource(sheet, _attackTime) : BlockAnimation.Source(sheet, _blockTime);
+                frameW = src.Width;
+                frameH = src.Height;
+            }
+            else if (Attack == AttackKind.Kick)
+            {
+                sheet = kickSheet;
+                src = KickAnimation.Source(sheet, _attackTime);
+                frameW = src.Width;
+                frameH = src.Height;
+            }
+            float scale = DrawHeight / (float)(Attack == AttackKind.Kick ? KickAnimation.ReferenceHeight : frameH);
             var scaleV = new Vector2(scale, scale);
 
             float rotation = 0f;
@@ -266,24 +282,9 @@ namespace RoosterGame.Battle
             }
             else if (Attack == AttackKind.Peck)
             {
-                rotation = _attackTime < _spec.Windup ? -f * 0.15f : f * 0.38f;
                 if (_attackTime >= _spec.Windup) offset.X = f * 14f;
             }
-            else if (Attack == AttackKind.Kick)
-            {
-                if (_attackTime < _spec.Windup)
-                {
-                    rotation = -f * 0.12f;
-                    scaleV.Y *= 0.9f;      // crouch before the kick
-                }
-                else
-                {
-                    rotation = -f * 0.28f;
-                    offset = new Vector2(f * 18f, -16f);
-                }
-            }
             else if (_hitstun > 0) rotation = -f * 0.22f;
-            else if (Blocking) { rotation = -f * 0.1f; scaleV.Y *= 0.93f; }
 
             Color color = Tint;
             if (_flash > 0) color = Color.Lerp(Tint, new Color(255, 70, 60), 0.75f);
