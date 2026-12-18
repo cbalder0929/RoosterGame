@@ -86,8 +86,7 @@ assistant. All design decisions, tuning and review were done by the developer.
 Mexican folk art: embroidered textiles, papel picado, talavera ceramics, barro (clay) ollas, cempasúchil
 flowers, and the village palenques of rural Mexico.
 
-**Special thanks**
-[fill in: instructor, classmates, playtesters]
+
 
 ## Genre
 
