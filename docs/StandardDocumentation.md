@@ -16,7 +16,7 @@
 fighting game at the end. The whole world looks like embroidered patches and vintage Mexican folk art. The skies,
 hills, aqueducts, papel picado, talavera pots and nopal cacti are all drawn as if they were stitched in thread.
 
-You play a proud village rooster on his way to the palenque, the town's fighting ring. The road is more than
+You play as **American Game Fowl** on the way to the palenque, the town's fighting ring. The road is more than
 9,000 pixels of grass, stone and talavera-tile platforms, one-way wooden ledges, pits, maguey spikes and nopal
 cacti. Touch a hazard or fall into a pit and you go back to the start of the road. The jumping is tuned to feel
 fair and responsive. Coyote time lets you jump just after leaving a ledge, a jump buffer catches a press made just
@@ -29,14 +29,14 @@ training is done, a glowing clay olla drops from the sky in front of you. Break 
 go straight to the fight. If you'd rather earn it, a second glowing vase waits at the far end of the road,
 outside the palenque gates.
 
-Inside the palenque you face **El Gallo Negro**, a rival rooster with his own fighting style. The battle is about
+Inside the palenque you face **Malay Game Fowl**, a rival with his own fighting style. The battle is about
 reading your opponent:
 
 - **Peck (J)**: a fast, short jab that does little damage but recovers quickly.
 - **Spur Kick (K)**: slow and telegraphed with a golden glint, but it hits hard, reaches far and knocks back.
 - **Block (hold S)**: cuts damage by 80%, but only while you face the attacker.
 
-El Gallo Negro closes the distance, mixes pecks and kicks, sometimes reads your attack and blocks it, and gets
+Malay Game Fowl closes the distance, mixes pecks and kicks, sometimes reads your attack and blocks it, and gets
 more aggressive as he gets hurt. Every hit has weight. There is hit-stop, screen shake, bursts of feathers,
 floating damage numbers and a trailing "damage" health bar. A knockout plays in slow motion before the result
 screen.

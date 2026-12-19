@@ -1,6 +1,6 @@
 # Postmortem: El Camino al Palenque
 
-Covers the project up to the Vertical Slice (merged to `master` 2026-12-13), looking ahead to the Final build.
+The design review covers the Vertical Slice (merged to `master` 2026-12-13). The milestone report below includes the Final Windows build.
 
 ---
 
@@ -337,16 +337,16 @@ the tuning constants are named and explained. The main risk is `ExampleGame`: mo
 
 ## Did you finish the game?
 
-**Mostly. The Vertical Slice is complete and playable from start to end.** You can go from the main menu, through
-the level and tutorial, into the fight, and win or lose. Every state restarts cleanly. The **Final** milestone is
-not built yet (`Builds/Final/` is a placeholder).
+**Yes. The Final Windows build is checked in on `master`.** The Vertical Slice delivered the full loop from the
+main menu through the level and tutorial to a fight you can win, lose or restart. Final added sprite animations
+for blocking, pecking and the spur kick. [Final build and play instructions](../Builds/Final/README.md)
 
 ### How did the scope match the proposal and the time available?
 
 | Planned (core loop) | Status |
 |---|---|
 | Side-scrolling platforming level in a folk-art style | ✅ Done: 10,496 px, parallax, hazards, and every jump proven possible |
-| Rooster character with animation | ✅ Done: 6-frame walk, jump, attack and block poses |
+| Rooster character with animation | ✅ Done. Six-frame walk and jump pose, plus block, peck and spur kick animations in Final |
 | Arena and a one-on-one fight against a rival | ✅ Done: peck/kick/block, AI, health bars, K.O. |
 | Menus, pause, win/lose, restart | ✅ Done |
 | Tutorial or onboarding | ✅ Done (Vertical Slice) |
@@ -359,16 +359,14 @@ The core loop came in on time and has more polish than planned (hit-stop, feathe
 vases). The visual style took a large share of the time: the procedural embroidery renderer is a project of its
 own. That is why audio and extra content slipped. The scope was right for the core and too big for the extras.
 
-### What's left to do (for the Final build)
+### What's left after Final?
 
 1. **Audio:** hit, block, jump, vase-break and K.O. sounds, plus a menu and battle music loop.
 2. **Fix the review bugs:** T6 (S/W in menus), T7 (K.O. sprite sinks into the floor), T8 (black sky in the
    battle room).
 3. **A smarter rival:** feints, punishing blocks, and varied timing (T9), or a second rival tier.
 4. **Split up `ExampleGame`:** at least pull out the level player (T1/T2).
-5. **Release packaging:** `dotnet publish -c Release -r win-x64 --self-contained`, zip it, and attach the zip to a
-   GitHub Release (see the checklist below).
-6. Optional: gamepad support, a saved win record, a best-of-3 match.
+5. Optional additions include more levels and rivals, gamepad support, a saved win record and a best-of-three match.
 
 ### If I could redo the proposal, what would I change?
 
@@ -382,14 +380,11 @@ own. That is why audio and extra content slipped. The scope was right for the co
 
 ---
 
-## Final build checklist (due next week)
+## Final build checklist
 
-- [ ] Do the Final fixes on the `Final` branch and merge them to `master`.
-- [ ] Publish:
-  ```powershell
-  dotnet publish Source/RoosterLevel.csproj -c Release -r win-x64 --self-contained true -o Builds/Final/RoosterGame
-  ```
-- [ ] Zip `Builds/Final/RoosterGame` (it contains `RoosterLevel.exe` and the `Content` data folder) as
-      **Final Build Zip**.
-- [ ] Tag the commit (`v1.0`) and record the **source path** (`Source/`, or `src/` after the template rename) and
-      the **commit hash** (`git rev-parse HEAD`) for grading.
+- [x] Block, peck and spur kick animations landed on `master` in commit `f82ba6b`.
+- [x] The self-contained 64-bit Windows build is checked in with `RoosterLevel.exe`, `Content/`, `SDL2.dll`,
+      `openal.dll` and play instructions together in [Builds/Final/](../Builds/Final/).
+- [x] The source for that build is in [Source/](../Source/) at `f82ba6b`.
+- [ ] Record the **Final Build Zip** download link for grading. The branch contains the unpacked build.
+- [ ] Tag the Final commit `v1.0`. The only tag in this checkout is `v0.1`.

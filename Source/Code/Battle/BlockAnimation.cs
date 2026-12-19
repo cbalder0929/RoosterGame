@@ -11,6 +11,20 @@ namespace RoosterGame.Battle
         private const int Columns = 6, Rows = 2;
         private const float Fps = 30f, PeckFps = 20f;
 
+        // The two rows have uneven spacing. Center each pose and keep feet 11px above the bottom.
+        public static Rectangle MalaySource(float guardTime, float releaseTime)
+        {
+            int frame = releaseTime > 0 ? Math.Min(11, 7 + (int)(releaseTime * Fps))
+                                        : Math.Min(6, (int)(guardTime * Fps));
+            ReadOnlySpan<int> centers = [193, 580, 960, 1340, 1690, 2018, 192, 552, 916, 1287, 1625, 1973];
+            ReadOnlySpan<int> widths = [330, 346, 364, 358, 330, 304, 322, 318, 324, 314, 322, 320];
+            ReadOnlySpan<int> feet = [322, 319, 316, 310, 308, 308, 314, 314, 315, 316, 316, 317];
+            return new Rectangle(centers[frame] - widths[frame] / 2, frame / 6 * 362 + feet[frame] - 305,
+                                 widths[frame], 316);
+        }
+
+        public const float MalayReleaseDuration = 5 / Fps;
+
         // Sheet frames (0 = standing, 11 = lowest crouch). A twitch: snap down past the guard pose,
         // recoil, and hold the last entry. Resting there takes 0.1 s.
         private static readonly int[] Sequence = { 2, 6, 5, 4 };

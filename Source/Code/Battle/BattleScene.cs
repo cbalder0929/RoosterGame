@@ -8,7 +8,7 @@ using RoosterGame.UI;
 
 namespace RoosterGame.Battle
 {
-    // The palenque: a separate one-screen room where the player's rooster fights a rival rooster.
+    // The palenque hosts American Game Fowl versus Malay Game Fowl.
     //   Controls: A/D move, W/Space jump, J peck, K spur kick, S (hold) block.
     public sealed class BattleScene
     {
@@ -18,8 +18,8 @@ namespace RoosterGame.Battle
         private const float FloorY = 592f;
         private const float WallLeft = 40f, WallRight = ScreenW - 40f;
 
-        public Fighter Player { get; } = new Fighter("YOU", Color.White);
-        public Fighter Rival { get; } = new Fighter("EL GALLO NEGRO", new Color(120, 135, 200));
+        public Fighter Player { get; } = new Fighter("AMERICAN GAME FOWL", Color.White);
+        public Fighter Rival { get; } = new Fighter("MALAY GAME FOWL", Color.White, malay: true);
 
         /// <summary>Raised once when the fight is decided and the KO animation has played.</summary>
         public event Action<bool> Finished;
@@ -34,6 +34,7 @@ namespace RoosterGame.Battle
         private readonly List<FloatingText> _texts = new List<FloatingText>();
 
         private Texture2D _backdrop, _floorTop, _pixel, _soft, _rooster, _roosterBlock, _roosterKick;
+        private Texture2D _malayWalk, _malayKick, _malayGuard, _malayPeck;
         private readonly Texture2D[] _floorFill = new Texture2D[3];
         private PixelFont _font;
 
@@ -43,11 +44,40 @@ namespace RoosterGame.Battle
             _floorTop = content.Load<Texture2D>("Environment/Tiles/arena_top");
             for (int i = 0; i < 3; i++) _floorFill[i] = content.Load<Texture2D>("Environment/Tiles/arena_fill_" + i);
             _rooster = rooster;
+            _malayWalk = content.Load<Texture2D>("Characters/malay_walk");
+            _malayKick = content.Load<Texture2D>("Characters/malay_kick");
+            _malayGuard = content.Load<Texture2D>("Characters/malay_guard");
+            _malayPeck = content.Load<Texture2D>("Characters/malay_peck");
+            RemoveMalayBackdrop(_malayPeck);
+            RemoveMalayBackdrop(_malayKick);
+            RemoveMalayBackdrop(_malayGuard);
             _roosterBlock = roosterBlock;
             _roosterKick = roosterKick;
             _pixel = pixel;
             _soft = soft;
             _font = font;
+        }
+
+        // The RGB export has near-black noise outside the silhouette. Keep black
+        // feather detail wherever a nearby stitch is bright enough to see.
+        private static void RemoveMalayBackdrop(Texture2D sheet)
+        {
+            int w = sheet.Width, h = sheet.Height;
+            var pixels = new Color[w * h];
+            sheet.GetData(pixels);
+            var visible = new bool[pixels.Length];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                Color c = pixels[i];
+                if (Math.Max(c.R, Math.Max(c.G, c.B)) < 12) continue;
+                int x = i % w, y = i / w;
+                int left = Math.Max(0, x - 2), right = Math.Min(w - 1, x + 2);
+                for (int row = Math.Max(0, y - 2); row <= Math.Min(h - 1, y + 2); row++)
+                    Array.Fill(visible, true, row * w + left, right - left + 1);
+            }
+            for (int i = 0; i < pixels.Length; i++)
+                if (!visible[i]) pixels[i] = Color.Transparent;
+            sheet.SetData(pixels);
         }
 
         public void Start()
@@ -237,8 +267,8 @@ namespace RoosterGame.Battle
             // Fighting ring markings on the floor.
             sb.Draw(_soft, new Rectangle(220, (int)FloorY - 18, ScreenW - 440, 40), new Color(255, 220, 150) * 0.18f);
 
-            Rival.Draw(sb, _rooster, _roosterBlock, _roosterKick, _pixel, _soft, FloorY);
-            Player.Draw(sb, _rooster, _roosterBlock, _roosterKick, _pixel, _soft, FloorY);
+            Rival.Draw(sb, _malayWalk, _malayGuard, _malayKick, _malayPeck, _pixel, _soft, FloorY);
+            Player.Draw(sb, _rooster, _roosterBlock, _roosterKick, _roosterBlock, _pixel, _soft, FloorY);
 
             foreach (var p in _particles)
             {

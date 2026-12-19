@@ -9,7 +9,7 @@ using RoosterGame.World;
 
 namespace RoosterGame
 {
-    // Main menu -> platforming level -> (break a glowing vase) -> battle room vs. a rival rooster.
+    // Main menu -> platforming level -> (break a glowing vase) -> battle against Malay Game Fowl.
     // A vase drops in right after the how-to-play training is done; another waits at the far right of the road.
     //   Program.cs:  using var game = new RoosterGame.ExampleGame(); game.Run();
     // Level controls: A/D or arrows to run, Space/W/Up to jump, J peck, K kick, S block,
@@ -133,8 +133,8 @@ namespace RoosterGame
                 .Add("FIGHT NOW", () => FadeTo(StartBattle))
                 .Add("CONTROLS", () => { _rootMenu = _controlsMenu; _controlsMenu.ResetSelection(); })
                 .Add("QUIT", Exit);
-            _mainMenu.Body.Add("REACH THE END OF THE ROAD");
-            _mainMenu.Body.Add("AND DEFEAT THE RIVAL ROOSTER");
+            _mainMenu.Body.Add("PLAY AS " + _battle.Player.Name);
+            _mainMenu.Body.Add("DEFEAT " + _battle.Rival.Name);
 
             _controlsMenu = new Menu("CONTROLS") { DimBackground = false, OnBack = () => _rootMenu = _mainMenu }
                 .Add("BACK", () => _rootMenu = _mainMenu);
@@ -225,7 +225,8 @@ namespace RoosterGame
             _resultMenu.Title = playerWon ? "VICTORY!" : "DEFEAT";
             _resultMenu.TitleColor = playerWon ? new Color(255, 214, 92) : new Color(255, 90, 70);
             _resultMenu.Body.Clear();
-            _resultMenu.Body.Add(playerWon ? "THE PALENQUE IS YOURS" : "YOUR ROOSTER NEEDS A REST");
+            var winner = playerWon ? _battle.Player : _battle.Rival;
+            _resultMenu.Body.Add(winner.Name + " WINS!");
             _resultMenu.Body.Add("WINS " + _wins + "   LOSSES " + _losses);
             OpenOverlay(_resultMenu);
         }

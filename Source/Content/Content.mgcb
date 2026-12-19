@@ -466,6 +466,50 @@
 /processorParam:TextureFormat=Color
 /build:Characters/rooster_walk.png
 
+#begin ../../assets/Embroidered Malay Rooster Walk Cycle.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:../../assets/Embroidered Malay Rooster Walk Cycle.png;Characters/malay_walk.png
+
+#begin ../../assets/Embroidered Malay Rooster Kick Sequence.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:../../assets/Embroidered Malay Rooster Kick Sequence.png;Characters/malay_kick.png
+
+#begin ../../assets/Embroidered Malay Rooster Guard Animation.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:../../assets/Embroidered Malay Rooster Guard Animation.png;Characters/malay_guard.png
+
+#begin ../../assets/Embroidered Malay Fowl Peck Attack Sprite Sheet.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:../../assets/Embroidered Malay Fowl Peck Attack Sprite Sheet.png;Characters/malay_peck.png
+
 #begin Characters/rooster_block.png
 /importer:TextureImporter
 /processor:TextureProcessor

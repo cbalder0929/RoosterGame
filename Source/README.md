@@ -45,7 +45,7 @@ start of the level; each step stays up until you have done what it asks.
 The game opens on a main menu (Start, Fight Now, Controls, Quit). As soon as the how-to-play training
 is finished, a glowing clay vase (`Code/World/BreakableVase.cs`) drops in just ahead of the rooster;
 another one waits at the far right end of the level. Attack either one, and when it shatters
-you are taken to the battle room (`Code/Battle/`), where you fight a rival rooster:
+you enter the battle room (`Code/Battle/`) as **American Game Fowl** to fight **Malay Game Fowl**.
 **J** peck (fast), **K** spur kick (slow, strong), hold **S** to block, **W** to jump. Both roosters have
 health bars; the fight ends in a K.O. and a result menu (Rematch / Back to Level / Main Menu).
 **Esc** during the fight opens a pause menu with the same options plus Resume and Restart Fight.

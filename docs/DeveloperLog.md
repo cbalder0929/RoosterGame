@@ -111,7 +111,7 @@ These are questions I haven't fully answered yet.
 4. **One round or best of three?** `BattleScene.Round` already counts rematches. A proper match format might
    feel more like a real fighting game.
 5. **How should the theme be presented?** The game is built around a traditional village palenque. The
-   folk-art, cartoon framing (feathers, no blood, "your rooster needs a rest") is deliberate. Is that the right
+   folk-art, cartoon framing (feathers, no blood) is deliberate. Is that the right
    tone for all audiences, and should the store text say so?
 6. **Gamepad support:** fighting games feel better on a pad. Is it worth adding before the Final build?
 7. **Audio:** what does an "embroidered" soundscape sound like? Marimba, guitarrón, crowd noise?
