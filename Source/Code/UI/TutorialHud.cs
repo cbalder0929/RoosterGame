@@ -52,7 +52,7 @@ namespace RoosterGame.UI
                     new Line("J", "PECK  (FAST)", TutorialAction.Peck, "X"),
                     new Line("K", "SPUR KICK  (STRONG)", TutorialAction.Kick, "Y")),
                 new Step("BLOCK",
-                    new Line("S", "HOLD TO BLOCK", TutorialAction.Block, "RT")),
+                    new Line("S", "HOLD TO BLOCK", TutorialAction.Block, "LT")),
             };
             _index = 0;
             _doneTimer = _finalTimer = _alpha = _moved = _blockHeld = 0f;

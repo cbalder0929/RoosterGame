@@ -12,7 +12,9 @@ namespace RoosterGame.UI
         public const Buttons Jump = Buttons.A;
         public const Buttons Peck = Buttons.X;
         public const Buttons Kick = Buttons.Y | Buttons.B;
-        public const Buttons Block = Buttons.RightTrigger | Buttons.LeftTrigger | Buttons.RightShoulder | Buttons.LeftShoulder;
+        public const Buttons BattleBlock = Buttons.LeftTrigger | Buttons.RightShoulder | Buttons.LeftShoulder;
+        public const Buttons Finisher = Buttons.RightTrigger;
+        public const Buttons Block = Buttons.RightTrigger | BattleBlock;
         public const Buttons Pause = Buttons.Start;
         public const Buttons Respawn = Buttons.Back;
         public const Buttons Confirm = Buttons.A;

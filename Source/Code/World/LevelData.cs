@@ -33,6 +33,7 @@ namespace RoosterGame.World
     {
         // Textures are drawn left-to-right as one strip, then the strip repeats.
         public List<string> Textures { get; set; } = new List<string>();
+        public int LeadingGap { get; set; } // Empty pixels before each repeat.
         public float Factor { get; set; }   // 0 = fixed to screen, 1 = moves with the world
         public int Y { get; set; }
     }
@@ -41,7 +42,6 @@ namespace RoosterGame.World
     {
         public int X { get; set; }
         public int Width { get; set; }
-        public string Backdrop { get; set; } = "";
         public int TriggerX { get; set; }   // player's left edge past this = arena locks
     }
 

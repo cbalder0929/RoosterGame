@@ -86,11 +86,13 @@ _level.DrawForeground(_spriteBatch, _camera);
 | Order | Layer | Space | Factor |
 |---|---|---|---|
 | 1 | `bg_far` (sky, sun, distant mountains, opaque) | screen | 0.10 |
-| 2 | `bg_mid_0` + `bg_mid_1` (hills, villages, sanctuary) | screen | 0.30 |
-| 3 | `bg_near_0` + `bg_near_1` (aqueduct, trees, agave field) | screen | 0.55 |
-| 4 | `arena_backdrop` at (arena.x, 0), back decor, ground tiles, platforms, obstacles | world | 1.0 |
-| 5 | **player** | world | 1.0 |
-| 6 | front decor, then `fg_overlay` at y = 592 (plants over the player) | screen | 1.20 |
+| 2 | 1280 px gap, then `bg_near_1` (trees and agave field) | screen | 0.55 |
+| 3 | Back decor, ground tiles, platforms, obstacles | world | 1.0 |
+| 4 | **player** | world | 1.0 |
+| 5 | Front decor | world | 1.0 |
+| 6 | `fg_overlay` at y = 592 (plants over the player) | screen | 1.20 |
+
+The battle scene draws `bg_far` behind the arena floor. The original `arena_backdrop` is available for future use.
 
 Wide layers are split into two 1280 px halves (draw `_0` then `_1`, repeat) so every texture fits
 MonoGame's **Reach** profile (2048 px max) and WebGL/mobile.

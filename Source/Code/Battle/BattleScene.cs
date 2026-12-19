@@ -10,9 +10,9 @@ namespace RoosterGame.Battle
 {
     // The palenque hosts American Game Fowl versus Malay Game Fowl.
     //   Controls: A/D move, W/Space jump, J peck, K spur kick, S (hold) block.
-    public sealed class BattleScene
+    public sealed partial class BattleScene
     {
-        private enum Phase { Intro, Fight, KO, Over }
+        private enum Phase { Intro, Fight, Finisher, KO, Over }
 
         private const int ScreenW = 1280, ScreenH = 720;
         private const float FloorY = 592f;
@@ -33,17 +33,18 @@ namespace RoosterGame.Battle
         private readonly List<Particle> _particles = new List<Particle>();
         private readonly List<FloatingText> _texts = new List<FloatingText>();
 
-        private Texture2D _backdrop, _floorTop, _pixel, _soft, _rooster, _roosterBlock, _roosterKick;
+        private Texture2D _sky, _floorTop, _pixel, _soft, _rooster, _roosterBlock, _roosterKick;
         private Texture2D _malayWalk, _malayKick, _malayGuard, _malayPeck;
         private readonly Texture2D[] _floorFill = new Texture2D[3];
         private PixelFont _font;
 
         public void Load(ContentManager content, Texture2D rooster, Texture2D roosterBlock, Texture2D roosterKick, Texture2D pixel, Texture2D soft, PixelFont font)
         {
-            _backdrop = content.Load<Texture2D>("Environment/Backgrounds/arena_backdrop");
+            _sky = content.Load<Texture2D>("Environment/Backgrounds/bg_far");
             _floorTop = content.Load<Texture2D>("Environment/Tiles/arena_top");
             for (int i = 0; i < 3; i++) _floorFill[i] = content.Load<Texture2D>("Environment/Tiles/arena_fill_" + i);
             _rooster = rooster;
+            _finisherSheet = content.Load<Texture2D>("Characters/rooster_finisher");
             _malayWalk = content.Load<Texture2D>("Characters/malay_walk");
             _malayKick = content.Load<Texture2D>("Characters/malay_kick");
             _malayGuard = content.Load<Texture2D>("Characters/malay_guard");
@@ -89,6 +90,8 @@ namespace RoosterGame.Battle
             _particles.Clear();
             _texts.Clear();
             _phase = Phase.Intro;
+            _cleanKicks = 0;
+            _finisherLanded = false;
             _phaseTime = 0f;
             _hitStop = _shake = 0f;
         }
@@ -100,7 +103,17 @@ namespace RoosterGame.Battle
             UpdateEffects(dt);
             if (_phase == Phase.Over) return;
 
+            // Accept RT even during the fourth kick's hit stop and recovery.
+            if (_phase == Phase.Fight && _cleanKicks == KicksRequired &&
+                (input.Pressed(Pad.Finisher) || input.Pressed(Keys.F)))
+                StartFinisher();
+
             _phaseTime += dt;
+            if (_phase == Phase.Finisher)
+            {
+                UpdateFinisher();
+                return;
+            }
             if (_hitStop > 0) { _hitStop -= dt; return; }
 
             // Slow motion right after the knockout.
@@ -149,7 +162,7 @@ namespace RoosterGame.Battle
             Jump = input.Pressed(Keys.W, Keys.Up, Keys.Space) || input.Pressed(Pad.Jump),
             Peck = input.Pressed(Keys.J, Keys.Z) || input.Pressed(Pad.Peck),
             Kick = input.Pressed(Keys.K, Keys.X) || input.Pressed(Pad.Kick),
-            Block = input.Down(Keys.S, Keys.Down, Keys.L) || input.Down(Pad.Block)
+            Block = input.Down(Keys.S, Keys.Down, Keys.L) || input.Down(Pad.BattleBlock)
         };
 
         private void FaceEachOther()
@@ -189,6 +202,7 @@ namespace RoosterGame.Battle
             }
             else
             {
+                if (attacker == Player && heavy && _cleanKicks < KicksRequired) _cleanKicks++;
                 _hitStop = heavy ? 0.09f : 0.05f;
                 _shake = Math.Max(_shake, heavy ? 10f : 4f);
                 Burst(at, heavy ? 16 : 9, FeatherColors, heavy ? 420f : 280f);
@@ -257,8 +271,8 @@ namespace RoosterGame.Battle
             Matrix world = Matrix.CreateTranslation(MathF.Round(shake.X), MathF.Round(shake.Y), 0f);
 
             sb.Begin(transformMatrix: world, samplerState: SamplerState.LinearClamp);
-            // Room: the palenque backdrop with a warm evening tint, floor tiles underneath.
-            sb.Draw(_backdrop, new Rectangle(-20, (int)FloorY - _backdrop.Height, ScreenW + 40, _backdrop.Height), new Color(255, 235, 225));
+            // Overscan the sky so camera shake never exposes an edge.
+            sb.Draw(_sky, new Rectangle(-20, -20, ScreenW + 40, ScreenH + 40), new Color(190, 175, 185));
             for (int x = -64; x < ScreenW + 64; x += 64)
             {
                 sb.Draw(_floorTop, new Vector2(x, FloorY), Color.White);
@@ -268,8 +282,13 @@ namespace RoosterGame.Battle
             // Fighting ring markings on the floor.
             sb.Draw(_soft, new Rectangle(220, (int)FloorY - 18, ScreenW - 440, 40), new Color(255, 220, 150) * 0.18f);
 
-            Rival.Draw(sb, _malayWalk, _malayGuard, _malayKick, _malayPeck, _pixel, _soft, FloorY);
-            Player.Draw(sb, _rooster, _roosterBlock, _roosterKick, _roosterBlock, _pixel, _soft, FloorY);
+            if (_phase == Phase.Finisher || _finisherLanded)
+                DrawFinisher(sb);
+            else
+            {
+                DrawRival(sb);
+                Player.Draw(sb, _rooster, _roosterBlock, _roosterKick, _roosterBlock, _pixel, _soft, FloorY);
+            }
 
             foreach (var p in _particles)
             {
@@ -314,6 +333,15 @@ namespace RoosterGame.Battle
             _font.DrawCentered(sb, "VS", new Vector2(ScreenW / 2, 52), 4, new Color(255, 214, 92));
             _font.DrawCentered(sb, "ROUND " + Round, new Vector2(ScreenW / 2, 80), 2, new Color(240, 228, 200));
 
+            if (_phase == Phase.Intro || _phase == Phase.Fight)
+                DrawFinisherMeter(sb, totalTime, gamepad);
+            if (_phase == Phase.Finisher || _finisherLanded)
+            {
+                _font.DrawCentered(sb, _finisherLanded ? "EL ULTIMO CANTO!" : "FINISHER",
+                    new Vector2(ScreenW / 2, 200), _finisherLanded ? 8 : 5, Gold);
+                return;
+            }
+
             if (_phase == Phase.Intro)
             {
                 string text = _phaseTime < 1.2f ? "ROUND " + Round : "FIGHT!";
@@ -332,8 +360,8 @@ namespace RoosterGame.Battle
                 _font.DrawCentered(sb, "K.O.!", new Vector2(ScreenW / 2, 250), scale, new Color(255, 80, 60));
             }
 
-            _font.DrawCentered(sb, gamepad ? "STICK MOVE   A JUMP   X PECK   Y KICK   RT BLOCK   MENU PAUSE"
-                                           : "A/D MOVE   W JUMP   J PECK   K KICK   S BLOCK   ESC MENU",
+            _font.DrawCentered(sb, gamepad ? "STICK MOVE   A JUMP   X PECK   Y KICK   LT BLOCK   RT FINISH   MENU PAUSE"
+                                           : "A/D MOVE   W JUMP   J PECK   K KICK   S BLOCK   F FINISH   ESC MENU",
                                new Vector2(ScreenW / 2, ScreenH - 22), 2, new Color(255, 240, 210) * 0.85f);
         }
 

@@ -19,17 +19,9 @@
     },
     {
       "textures": [
-        "bg_mid_0",
-        "bg_mid_1"
-      ],
-      "factor": 0.3,
-      "y": 0
-    },
-    {
-      "textures": [
-        "bg_near_0",
         "bg_near_1"
       ],
+      "leadingGap": 1280,
       "factor": 0.55,
       "y": 0
     }
@@ -44,7 +36,6 @@
   "arena": {
     "x": 9216,
     "width": 1280,
-    "backdrop": "arena_backdrop",
     "triggerX": 9312
   },
   "ground": [

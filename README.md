@@ -33,6 +33,7 @@ resized; the game keeps a 1280×720 frame and adds letterboxing as needed.
 | Battle | W | Jump |
 | Battle | J | Peck (fast, short reach) |
 | Battle | K | Spur kick (slow, strong, long reach) |
+| Battle | F | Finisher after four unblocked spur kicks |
 | Battle | S (hold) | Block (only works when facing the attacker) |
 | Anywhere | Esc / P | Pause menu |
 
@@ -50,9 +51,14 @@ device you used last.
 | Level, Battle | A | Jump (in the level, hold for a higher jump) |
 | Level, Battle | X | Peck |
 | Level, Battle | Y or B | Spur kick |
-| Level, Battle | Any trigger or bumper (hold) | Block |
+| Level, Battle | LT or either bumper (hold) | Block |
+| Level | RT (hold) | Block |
+| Battle | RT | Use the charged finisher |
 | Level, Battle | Menu | Pause menu |
 | Level | View | Respawn at the start |
+
+Land four unblocked spur kicks in one fight to fill the gold meter. Press RT or F when ready
+to launch El Último Canto from any distance and win the round. Rematches start with an empty meter.
 
 ## Implemented features
 

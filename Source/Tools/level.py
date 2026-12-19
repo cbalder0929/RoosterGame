@@ -128,10 +128,9 @@ level = dict(
     spawn=dict(x=96, y=GY),
     killY=VH + 160,
     parallax=[dict(textures=['bg_far'], factor=0.10, y=0),
-              dict(textures=['bg_mid_0', 'bg_mid_1'], factor=0.30, y=0),
-              dict(textures=['bg_near_0', 'bg_near_1'], factor=0.55, y=0)],
+              dict(textures=['bg_near_1'], leadingGap=1280, factor=0.55, y=0)],
     foreground=dict(textures=['fg_overlay'], factor=1.20, y=GY),
-    arena=dict(x=ARENA_X, width=ARENA_W, backdrop='arena_backdrop', triggerX=ARENA_X + 96),
+    arena=dict(x=ARENA_X, width=ARENA_W, triggerX=ARENA_X + 96),
     ground=ground, platforms=platforms, obstacles=obstacles, decor=decor,
 )
 
@@ -174,9 +173,7 @@ def render_world(img, camx, with_bg=True, parallax=True, rooster=None):
     if with_bg:
         for layer in level['parallax']:
             draw_strip(img, [load(t) for t in layer['textures']], camx * (layer['factor'] if parallax else 1.0),
-                       layer['y'])
-    ab = load('arena_backdrop')
-    paste(img, ab, ARENA_X - camx, GY - ab.size[1])
+                       layer['y'], layer.get('leadingGap', 0))
     for d in decor:
         if d['layer'] == 'back':
             paste(img, load(d['type']), d['x'] - camx, d['y'])
@@ -203,12 +200,13 @@ def render_world(img, camx, with_bg=True, parallax=True, rooster=None):
     draw_strip(img, [load(t) for t in fgl['textures']], camx * (fgl['factor'] if parallax else 1.0), fgl['y'])
 
 
-def draw_strip(img, texs, scroll, y):
+def draw_strip(img, texs, scroll, y, leading_gap=0):
     """Same algorithm as ParallaxLayer.Draw in C#."""
-    strip_w = sum(t.size[0] for t in texs)
+    strip_w = leading_gap + sum(t.size[0] for t in texs)
     start = int(np.floor(scroll)) % strip_w
     sx = -start
     while sx < img.size[0]:
+        sx += leading_gap
         for t in texs:
             if sx + t.size[0] > 0 and sx < img.size[0]:
                 paste(img, t, sx, y)

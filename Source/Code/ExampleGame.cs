@@ -15,7 +15,7 @@ namespace RoosterGame
     // Level controls: A/D or arrows to run, Space/W/Up to jump, J peck, K kick, S block,
     //                 F1 = collision debug, R = respawn, Esc = menu.
     // Battle controls: A/D move, W jump, J peck, K kick, S block, Esc = menu.
-    // Gamepad (both): left stick / D-pad move, A jump, X peck, Y or B kick, triggers / bumpers block,
+    // Gamepad (both): left stick / D-pad move, A jump, X peck, Y or B kick, LT / bumpers block,
     //                 Menu = pause, View = respawn (level only). See Pad in UI/InputState.cs.
     public class ExampleGame : Game
     {
@@ -31,7 +31,6 @@ namespace RoosterGame
         private const float CoyoteTime = 0.10f;     // jump shortly after leaving a ledge
         private const float JumpBuffer = 0.10f;     // jump pressed shortly before landing
         private static readonly Point PlayerSize = new Point(64, 96);  // body hitbox (no tail)
-        private const int RoosterDrawHeight = 112;
 
         // Walk animation: Content/Characters/rooster_walk.png is a 6-frame strip
         // (built from the sprite sheet by Tools/rooster_sheet.py).
@@ -169,6 +168,7 @@ namespace RoosterGame
             "J : PECK  (FAST)",
             "K : SPUR KICK  (SLOW, STRONG)",
             "S  (HOLD) : BLOCK",
+            "F : FINISH AFTER 4 CLEAN KICKS",
             "ESC : PAUSE MENU"
         };
 
@@ -178,7 +178,8 @@ namespace RoosterGame
             "A : JUMP",
             "X : PECK  (FAST)",
             "Y / B : SPUR KICK  (STRONG)",
-            "RT / LT / RB / LB  (HOLD) : BLOCK",
+            "LT / RB / LB  (HOLD) : BLOCK",
+            "RT : FINISH AFTER 4 CLEAN KICKS",
             "MENU BUTTON : PAUSE MENU"
         };
 
@@ -642,7 +643,7 @@ namespace RoosterGame
                 frameW = src.Width;
                 frameH = src.Height;
             }
-            float s = RoosterDrawHeight / (float)(_attack == AttackKind.Kick ? KickAnimation.ReferenceHeight : frameH);
+            float s = Fighter.DrawHeight / (_attack == AttackKind.Kick ? KickAnimation.ReferenceHeight : frameH);
             var scale = new Vector2(s, s);
 
             // Same attack poses as the battle fighters.

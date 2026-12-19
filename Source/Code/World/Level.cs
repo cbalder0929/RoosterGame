@@ -11,7 +11,7 @@ namespace RoosterGame.World
     // Loads level1.json, builds rectangle collision, and draws the environment.
     //
     //   level.DrawBackground(sb, cam);   // parallax sky / hills / near scenery
-    //   level.DrawWorld(sb, cam);        // arena backdrop, decor, ground, platforms, obstacles
+    //   level.DrawWorld(sb, cam);        // decor, ground, platforms, obstacles
     //   ... draw the rooster with cam.Transform ...
     //   level.DrawForeground(sb, cam);   // front decor + foreground plants (over the player)
     public sealed class Level
@@ -123,7 +123,6 @@ namespace RoosterGame.World
             var names = new HashSet<string>();
             foreach (var l in Data.Parallax) names.UnionWith(l.Textures);
             names.UnionWith(Data.Foreground.Textures);
-            names.Add(Data.Arena.Backdrop);
             foreach (var p in Data.Platforms) names.Add(p.Type);
             foreach (var o in Data.Obstacles) names.Add(o.Type);
             foreach (var d in Data.Decor) names.Add(d.Type);
@@ -133,9 +132,9 @@ namespace RoosterGame.World
                 _textures[n] = content.Load<Texture2D>(EnvironmentCatalog.Get(n).ContentPath);
 
             foreach (var l in Data.Parallax)
-                _parallax.Add(new ParallaxLayer(l.Textures.ConvertAll(t => _textures[t]).ToArray(), l.Factor, l.Y));
+                _parallax.Add(new ParallaxLayer(l.Textures.ConvertAll(t => _textures[t]).ToArray(), l.Factor, l.Y, l.LeadingGap));
             _foreground = new ParallaxLayer(Data.Foreground.Textures.ConvertAll(t => _textures[t]).ToArray(),
-                                            Data.Foreground.Factor, Data.Foreground.Y);
+                                            Data.Foreground.Factor, Data.Foreground.Y, Data.Foreground.LeadingGap);
         }
 
         // ------------------------------------------------------------------ gameplay
@@ -196,9 +195,6 @@ namespace RoosterGame.World
             view.Inflate(TileSize * 2, 0);
 
             sb.Begin(transformMatrix: cam.Transform, samplerState: SamplerState.LinearClamp);
-
-            Texture2D backdrop = _textures[Data.Arena.Backdrop];
-            sb.Draw(backdrop, new Vector2(Data.Arena.X, Data.GroundY - backdrop.Height), Color.White);
 
             foreach (var d in Data.Decor)
                 if (d.Layer != "front") DrawPlaced(sb, d, view);

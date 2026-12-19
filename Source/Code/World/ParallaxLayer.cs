@@ -10,13 +10,16 @@ namespace RoosterGame.World
     {
         private readonly Texture2D[] _strip;
         private readonly int _stripWidth;
+        private readonly int _leadingGap;
 
         public float Factor { get; }
         public int Y { get; }
 
-        public ParallaxLayer(Texture2D[] strip, float factor, int y)
+        public ParallaxLayer(Texture2D[] strip, float factor, int y, int leadingGap = 0)
         {
             _strip = strip;
+            _leadingGap = Math.Max(0, leadingGap);
+            _stripWidth = _leadingGap;
             Factor = factor;
             Y = y;
             foreach (var t in strip) _stripWidth += t.Width;
@@ -29,6 +32,7 @@ namespace RoosterGame.World
             int x = -start;
             while (x < viewWidth)
             {
+                x += _leadingGap;
                 foreach (var tex in _strip)
                 {
                     if (x + tex.Width > 0 && x < viewWidth)

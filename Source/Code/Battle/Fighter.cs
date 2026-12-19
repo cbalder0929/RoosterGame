@@ -46,7 +46,10 @@ namespace RoosterGame.Battle
     {
         public const int Width = 64, Height = 96;
         private const float Gravity = 1800f, JumpVelocity = -700f, WalkSpeed = 300f, BlockSpeed = 0f;
-        private const int DrawHeight = 112, AirFrame = 1;
+        // Shared by level and battle sprites. Collision dimensions stay in world units.
+        internal const float VisualScale = 1.29f;
+        internal const float DrawHeight = 112f * VisualScale;
+        private const int AirFrame = 1;
         private readonly bool _malay;
         private int FrameCount => _malay ? 8 : 6;
         private int IdleFrame => _malay ? 0 : 5;
@@ -259,7 +262,7 @@ namespace RoosterGame.Battle
 
             // Ground shadow shrinks while airborne.
             float air = MathHelper.Clamp((floorY - (box.Bottom)) / 200f, 0f, 1f);
-            int shadowW = (int)(90 * (1f - air * 0.5f));
+            int shadowW = (int)(90 * VisualScale * (1f - air * 0.5f));
             sb.Draw(soft, new Rectangle(box.Center.X - shadowW / 2, (int)floorY - 10, shadowW, 18), Color.Black * (0.45f * (1f - air * 0.6f)));
 
             if (sheet == null)
