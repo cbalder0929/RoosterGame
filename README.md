@@ -36,6 +36,24 @@ resized; the game keeps a 1280×720 frame and adds letterboxing as needed.
 | Battle | S (hold) | Block (only works when facing the attacker) |
 | Anywhere | Esc / P | Pause menu |
 
+### Xbox controller
+
+Connect it by USB or Bluetooth, before or after starting the game. The on-screen prompts switch to whichever
+device you used last.
+
+| Where | Button | Action |
+|---|---|---|
+| Menus | Left stick or D-pad | Choose |
+| Menus | A | Select |
+| Menus | B or Menu | Back / resume |
+| Level, Battle | Left stick or D-pad | Move |
+| Level, Battle | A | Jump (in the level, hold for a higher jump) |
+| Level, Battle | X | Peck |
+| Level, Battle | Y or B | Spur kick |
+| Level, Battle | Any trigger or bumper (hold) | Block |
+| Level, Battle | Menu | Pause menu |
+| Level | View | Respawn at the start |
+
 ## Implemented features
 
 - **Main menu**: Start, Fight Now, Controls and Quit, over a slowly panning view of the level.
@@ -55,7 +73,6 @@ resized; the game keeps a 1280×720 frame and adds letterboxing as needed.
 ## Known limitations
 
 - There is no sound or music yet.
-- Only keyboard and mouse are supported (no gamepad).
 - There is one level and one opponent, Malay Game Fowl. Progress is not saved between sessions.
 - The playable build targets Windows x64 only. Other platforms must build from source.
 

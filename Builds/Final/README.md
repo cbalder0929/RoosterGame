@@ -7,4 +7,6 @@ Double-click **`RoosterLevel.exe`** (the MonoGame icon). Nothing needs to be ins
 
 Play as **American Game Fowl** against **Malay Game Fowl**. Hold S to block, press J to peck or K to kick.
 
+Xbox controller: left stick to move, A to jump, X to peck, Y to kick, hold RT to block, Menu to pause.
+
 To open the code instead, use `RoosterGame.sln` at the top of the repository.

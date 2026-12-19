@@ -12,10 +12,14 @@ namespace RoosterGame.UI
     {
         private sealed class Line
         {
-            public string Key, Action;
+            public string Key, Action, PadKey, PadAction;
             public TutorialAction Needs;
             public bool Done;
-            public Line(string key, string action, TutorialAction needs) { Key = key; Action = action; Needs = needs; }
+            public Line(string key, string action, TutorialAction needs, string padKey = "", string padAction = null)
+            {
+                Key = key; Action = action; Needs = needs;
+                PadKey = padKey; PadAction = padAction ?? action;
+            }
         }
 
         private sealed class Step
@@ -40,15 +44,15 @@ namespace RoosterGame.UI
             _steps = new[]
             {
                 new Step("MOVE",
-                    new Line("A / D", "OR  ARROWS : RUN", TutorialAction.Move)),
+                    new Line("A / D", "OR  ARROWS : RUN", TutorialAction.Move, "LEFT STICK", "OR  D-PAD : RUN")),
                 new Step("JUMP",
-                    new Line("W / SPACE / UP", "JUMP", TutorialAction.Jump),
+                    new Line("W / SPACE / UP", "JUMP", TutorialAction.Jump, "A"),
                     new Line("", "HOLD FOR A HIGHER JUMP", TutorialAction.None)),
                 new Step("ATTACK",
-                    new Line("J", "PECK  (FAST)", TutorialAction.Peck),
-                    new Line("K", "SPUR KICK  (STRONG)", TutorialAction.Kick)),
+                    new Line("J", "PECK  (FAST)", TutorialAction.Peck, "X"),
+                    new Line("K", "SPUR KICK  (STRONG)", TutorialAction.Kick, "Y")),
                 new Step("BLOCK",
-                    new Line("S", "HOLD TO BLOCK", TutorialAction.Block)),
+                    new Line("S", "HOLD TO BLOCK", TutorialAction.Block, "RT")),
             };
             _index = 0;
             _doneTimer = _finalTimer = _alpha = _moved = _blockHeld = 0f;
@@ -97,7 +101,7 @@ namespace RoosterGame.UI
             }
         }
 
-        public void Draw(SpriteBatch sb, Texture2D pixel, PixelFont font)
+        public void Draw(SpriteBatch sb, Texture2D pixel, PixelFont font, bool gamepad)
         {
             if (_alpha <= 0f || _steps == null) return;
 
@@ -111,7 +115,7 @@ namespace RoosterGame.UI
             bool done = _doneTimer > 0;
             const int lineH = 40;
             int width = 520;
-            foreach (Line l in step.Lines) width = Math.Max(width, (int)LineWidth(font, l.Key, l.Action, 3) + 100);
+            foreach (Line l in step.Lines) width = Math.Max(width, (int)LineWidth(font, gamepad ? l.PadKey : l.Key, gamepad ? l.PadAction : l.Action, 3) + 100);
             int height = 30 + 16 + 14 + 35 + 18 + step.Lines.Length * lineH + 14;
             var panel = new Rectangle(640 - width / 2, Top, width, height);
             Menu.DrawPanel(sb, pixel, panel, _alpha);
@@ -125,7 +129,8 @@ namespace RoosterGame.UI
             y += 35 + 18;
             foreach (Line l in step.Lines)
             {
-                DrawKeyLine(sb, pixel, font, l.Key, l.Action + (l.Done ? "  OK!" : ""), new Vector2(640, y + lineH / 2f), 3, _alpha,
+                DrawKeyLine(sb, pixel, font, gamepad ? l.PadKey : l.Key,
+                            (gamepad ? l.PadAction : l.Action) + (l.Done ? "  OK!" : ""), new Vector2(640, y + lineH / 2f), 3, _alpha,
                             l.Done ? new Color(140, 230, 120) : (Color?)null);
                 y += lineH;
             }

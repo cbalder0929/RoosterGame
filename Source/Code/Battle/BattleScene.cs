@@ -144,11 +144,12 @@ namespace RoosterGame.Battle
 
         private static FighterInput ReadPlayer(InputState input) => new FighterInput
         {
-            Move = (input.Down(Keys.D, Keys.Right) ? 1 : 0) - (input.Down(Keys.A, Keys.Left) ? 1 : 0),
-            Jump = input.Pressed(Keys.W, Keys.Up, Keys.Space),
-            Peck = input.Pressed(Keys.J, Keys.Z),
-            Kick = input.Pressed(Keys.K, Keys.X),
-            Block = input.Down(Keys.S, Keys.Down, Keys.L)
+            Move = (input.Down(Keys.D, Keys.Right) || input.Down(Pad.Right) ? 1 : 0)
+                 - (input.Down(Keys.A, Keys.Left) || input.Down(Pad.Left) ? 1 : 0),
+            Jump = input.Pressed(Keys.W, Keys.Up, Keys.Space) || input.Pressed(Pad.Jump),
+            Peck = input.Pressed(Keys.J, Keys.Z) || input.Pressed(Pad.Peck),
+            Kick = input.Pressed(Keys.K, Keys.X) || input.Pressed(Pad.Kick),
+            Block = input.Down(Keys.S, Keys.Down, Keys.L) || input.Down(Pad.Block)
         };
 
         private void FaceEachOther()
@@ -248,7 +249,7 @@ namespace RoosterGame.Battle
         // ------------------------------------------------------------------ drawing
 
         /// <summary>Draws the whole room. Call with no SpriteBatch open; the target is the 1280x720 frame.</summary>
-        public void Draw(SpriteBatch sb, float totalTime)
+        public void Draw(SpriteBatch sb, float totalTime, bool gamepad)
         {
             var shake = Vector2.Zero;
             if (_shake > 0)
@@ -281,7 +282,7 @@ namespace RoosterGame.Battle
 
             sb.Begin(samplerState: SamplerState.PointClamp);
             DrawVignette(sb);
-            DrawHud(sb, totalTime);
+            DrawHud(sb, totalTime, gamepad);
             sb.End();
         }
 
@@ -296,7 +297,7 @@ namespace RoosterGame.Battle
             }
         }
 
-        private void DrawHud(SpriteBatch sb, float totalTime)
+        private void DrawHud(SpriteBatch sb, float totalTime, bool gamepad)
         {
             const int barW = 500, barH = 30, top = 52;
             DrawHealthBar(sb, Player, new Rectangle(40, top, barW, barH), rightToLeft: false);
@@ -331,7 +332,8 @@ namespace RoosterGame.Battle
                 _font.DrawCentered(sb, "K.O.!", new Vector2(ScreenW / 2, 250), scale, new Color(255, 80, 60));
             }
 
-            _font.DrawCentered(sb, "A/D MOVE   W JUMP   J PECK   K KICK   S BLOCK   ESC MENU",
+            _font.DrawCentered(sb, gamepad ? "STICK MOVE   A JUMP   X PECK   Y KICK   RT BLOCK   MENU PAUSE"
+                                           : "A/D MOVE   W JUMP   J PECK   K KICK   S BLOCK   ESC MENU",
                                new Vector2(ScreenW / 2, ScreenH - 22), 2, new Color(255, 240, 210) * 0.85f);
         }
 

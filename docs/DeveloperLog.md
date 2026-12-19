@@ -171,7 +171,7 @@ We all do bad things sometimes. This is the list, roughly from biggest to smalle
 ### Missing features (scope debt)
 
 - **T15.** No sound or music.
-- **T16.** No gamepad support.
+- **T16.** ~~No gamepad support.~~ Done: Xbox controller support in `Code/UI/InputState.cs`.
 - **T17.** No saved progress; the win/loss record only lasts until the game closes.
 - **T18.** One level and one rival.
 - **T19.** The playable build is Windows x64 only, even though DesktopGL could target Linux and macOS.

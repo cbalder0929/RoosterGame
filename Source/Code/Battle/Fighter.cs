@@ -6,7 +6,7 @@ namespace RoosterGame.Battle
 {
     public enum AttackKind { None, Peck, Kick }
 
-    /// <summary>What a fighter wants to do this frame (from the keyboard or from the AI).</summary>
+    /// <summary>What a fighter wants to do this frame (from the keyboard, the gamepad or the AI).</summary>
     public struct FighterInput
     {
         public float Move;      // -1 .. 1

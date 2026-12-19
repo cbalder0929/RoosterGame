@@ -15,6 +15,8 @@ namespace RoosterGame
     // Level controls: A/D or arrows to run, Space/W/Up to jump, J peck, K kick, S block,
     //                 F1 = collision debug, R = respawn, Esc = menu.
     // Battle controls: A/D move, W jump, J peck, K kick, S block, Esc = menu.
+    // Gamepad (both): left stick / D-pad move, A jump, X peck, Y or B kick, triggers / bumpers block,
+    //                 Menu = pause, View = respawn (level only). See Pad in UI/InputState.cs.
     public class ExampleGame : Game
     {
         private enum Screen { MainMenu, Level, Battle }
@@ -138,15 +140,6 @@ namespace RoosterGame
 
             _controlsMenu = new Menu("CONTROLS") { DimBackground = false, OnBack = () => _rootMenu = _mainMenu }
                 .Add("BACK", () => _rootMenu = _mainMenu);
-            _controlsMenu.Body.AddRange(new[]
-            {
-                "A / D  OR  ARROWS : MOVE",
-                "W / SPACE / UP : JUMP",
-                "J : PECK  (FAST)",
-                "K : SPUR KICK  (SLOW, STRONG)",
-                "S  (HOLD) : BLOCK",
-                "ESC : PAUSE MENU"
-            });
 
             _levelPause = new Menu("PAUSED") { OnBack = CloseOverlay }
                 .Add("RESUME", CloseOverlay)
@@ -168,6 +161,26 @@ namespace RoosterGame
 
             _rootMenu = _mainMenu;
         }
+
+        private static readonly string[] KeyboardControls =
+        {
+            "A / D  OR  ARROWS : MOVE",
+            "W / SPACE / UP : JUMP",
+            "J : PECK  (FAST)",
+            "K : SPUR KICK  (SLOW, STRONG)",
+            "S  (HOLD) : BLOCK",
+            "ESC : PAUSE MENU"
+        };
+
+        private static readonly string[] GamepadControls =
+        {
+            "LEFT STICK / D-PAD : MOVE",
+            "A : JUMP",
+            "X : PECK  (FAST)",
+            "Y / B : SPUR KICK  (STRONG)",
+            "RT / LT / RB / LB  (HOLD) : BLOCK",
+            "MENU BUTTON : PAUSE MENU"
+        };
 
         // ------------------------------------------------------------------ screen changes
 
@@ -250,7 +263,7 @@ namespace RoosterGame
         {
             float dt = MathF.Min((float)gameTime.ElapsedGameTime.TotalSeconds, 1f / 30f);
             _totalTime += dt;
-            _input.Update(_letterbox, VirtualWidth, VirtualHeight);
+            _input.Update(_letterbox, VirtualWidth, VirtualHeight, IsActive);
 
             if (UpdateFade(dt)) { base.Update(gameTime); return; }
 
@@ -264,7 +277,7 @@ namespace RoosterGame
 
                 case Screen.Level:
                     if (_overlay != null) _overlay.Update(_input, dt);
-                    else if (_input.Pressed(Keys.Escape, Keys.P)) OpenOverlay(_levelPause);
+                    else if (PausePressed) OpenOverlay(_levelPause);
                     else UpdateLevel(dt);
                     break;
 
@@ -274,12 +287,14 @@ namespace RoosterGame
                         _overlay.Update(_input, dt);
                         if (_overlay == _resultMenu) _battle.Update(dt, _input);   // let feathers settle
                     }
-                    else if (_input.Pressed(Keys.Escape, Keys.P)) OpenOverlay(_battlePause);
+                    else if (PausePressed) OpenOverlay(_battlePause);
                     else _battle.Update(dt, _input);
                     break;
             }
             base.Update(gameTime);
         }
+
+        private bool PausePressed => _input.Pressed(Keys.Escape, Keys.P) || _input.Pressed(Pad.Pause);
 
         /// <summary>Returns true while the screen is fading out (input is ignored then).</summary>
         private bool UpdateFade(float dt)
@@ -306,28 +321,28 @@ namespace RoosterGame
         private void UpdateLevel(float dt)
         {
             if (_input.Pressed(Keys.F1)) _debug = !_debug;
-            if (_input.Pressed(Keys.R)) Respawn();
+            if (_input.Pressed(Keys.R) || _input.Pressed(Pad.Respawn)) Respawn();
 
             UpdateAttack(dt);
 
             // --- input -> velocity (planted on the ground while blocking or attacking)
             bool rooted = _blocking || (_attack != AttackKind.None && _grounded);
             float dir = 0;
-            if (_input.Down(Keys.A, Keys.Left)) dir -= 1;
-            if (_input.Down(Keys.D, Keys.Right)) dir += 1;
+            if (_input.Down(Keys.A, Keys.Left) || _input.Down(Pad.Left)) dir -= 1;
+            if (_input.Down(Keys.D, Keys.Right) || _input.Down(Pad.Right)) dir += 1;
             if (dir != 0 && _attack == AttackKind.None) _facingLeft = dir < 0;
             if (rooted) dir = 0;
             _vel.X = dir * RunSpeed;
 
             _coyote = _grounded ? CoyoteTime : _coyote - dt;
-            _buffer = _input.Pressed(Keys.Space, Keys.W, Keys.Up) ? JumpBuffer : _buffer - dt;
+            _buffer = _input.Pressed(Keys.Space, Keys.W, Keys.Up) || _input.Pressed(Pad.Jump) ? JumpBuffer : _buffer - dt;
             if (_buffer > 0 && _coyote > 0 && !rooted)
             {
                 _vel.Y = JumpVelocity;
                 _buffer = _coyote = 0;
                 _tutorial.Report(TutorialAction.Jump);
             }
-            bool jumpHeld = _input.Down(Keys.Space, Keys.W, Keys.Up);
+            bool jumpHeld = _input.Down(Keys.Space, Keys.W, Keys.Up) || _input.Down(Pad.Jump);
             if (!jumpHeld && _vel.Y < 0) _vel.Y += Gravity * dt;   // short hop when released early
 
             _vel.Y = MathF.Min(_vel.Y + Gravity * dt, MaxFallSpeed);
@@ -427,12 +442,12 @@ namespace RoosterGame
                 if (_attackTime >= _attackSpec.Total) _attack = AttackKind.None;
             }
 
-            _blocking = _attack == AttackKind.None && _grounded && _input.Down(Keys.S);
+            _blocking = _attack == AttackKind.None && _grounded && (_input.Down(Keys.S) || _input.Down(Pad.Block));
             _tutorial.ReportBlock(_blocking, dt);
             if (_attack != AttackKind.None || _blocking) return;
 
-            if (_input.Pressed(Keys.J)) StartAttack(AttackKind.Peck, AttackSpec.Peck);
-            else if (_input.Pressed(Keys.K)) StartAttack(AttackKind.Kick, AttackSpec.Kick);
+            if (_input.Pressed(Keys.J) || _input.Pressed(Pad.Peck)) StartAttack(AttackKind.Peck, AttackSpec.Peck);
+            else if (_input.Pressed(Keys.K) || _input.Pressed(Pad.Kick)) StartAttack(AttackKind.Kick, AttackSpec.Kick);
         }
 
         private void StartAttack(AttackKind kind, AttackSpec spec)
@@ -486,7 +501,7 @@ namespace RoosterGame
             {
                 case Screen.MainMenu: DrawMainMenu(); break;
                 case Screen.Level: DrawLevel(); break;
-                case Screen.Battle: _battle.Draw(_sb, _totalTime); break;
+                case Screen.Battle: _battle.Draw(_sb, _totalTime, _input.UsingGamepad); break;
             }
 
             _sb.Begin(samplerState: SamplerState.PointClamp);
@@ -515,8 +530,11 @@ namespace RoosterGame
             _level.DrawForeground(_sb, _camera);
             _sb.Begin(samplerState: SamplerState.PointClamp);
             _sb.Draw(_pixel, new Rectangle(0, 0, VirtualWidth, VirtualHeight), Color.Black * 0.35f);
+            _controlsMenu.Body.Clear();
+            _controlsMenu.Body.AddRange(_input.UsingGamepad ? GamepadControls : KeyboardControls);
             _rootMenu.Draw(_sb, _pixel, _font);
-            _font.DrawCentered(_sb, "UP/DOWN TO CHOOSE   ENTER TO SELECT", new Vector2(VirtualWidth / 2, VirtualHeight - 24), 2,
+            _font.DrawCentered(_sb, _input.UsingGamepad ? "STICK OR D-PAD TO CHOOSE   A TO SELECT" : "UP/DOWN TO CHOOSE   ENTER TO SELECT",
+                               new Vector2(VirtualWidth / 2, VirtualHeight - 24), 2,
                                new Color(255, 240, 210) * 0.8f);
             _sb.End();
         }
@@ -555,7 +573,7 @@ namespace RoosterGame
             BreakableVase nearest = NearestVase();
             bool promptUp = !nearest.Broken && DistanceTo(nearest) <= VasePromptDistance;
             // The "training done" box steps aside once the vase's own prompt is showing.
-            if (!_inArena && !(promptUp && _tutorial.Finished)) _tutorial.Draw(_sb, _pixel, _font);
+            if (!_inArena && !(promptUp && _tutorial.Finished)) _tutorial.Draw(_sb, _pixel, _font, _input.UsingGamepad);
             DrawVasePrompt(nearest);
             _sb.End();
         }
@@ -584,8 +602,8 @@ namespace RoosterGame
 
             Color title = Color.Lerp(new Color(255, 214, 92), Color.White, (pulse - 0.65f) / 0.35f * 0.5f);
             _font.DrawCentered(_sb, "ATTACK THE VASE!", new Vector2(cx, panel.Y + 48), 5, title * alpha);
-            TutorialHud.DrawKeyLine(_sb, _pixel, _font, "J", "PECK", new Vector2(cx - 130, panel.Y + 108), 3, alpha);
-            TutorialHud.DrawKeyLine(_sb, _pixel, _font, "K", "SPUR KICK", new Vector2(cx + 100, panel.Y + 108), 3, alpha);
+            TutorialHud.DrawKeyLine(_sb, _pixel, _font, _input.UsingGamepad ? "X" : "J", "PECK", new Vector2(cx - 130, panel.Y + 108), 3, alpha);
+            TutorialHud.DrawKeyLine(_sb, _pixel, _font, _input.UsingGamepad ? "Y" : "K", "SPUR KICK", new Vector2(cx + 100, panel.Y + 108), 3, alpha);
 
             // Bobbing arrow pointing down at the vase.
             int ay = vase.Box.Top - 112 + (int)(MathF.Sin(_totalTime * 6f) * 8f);

@@ -8,6 +8,7 @@ namespace RoosterGame.UI
 {
     // Vertical menu: Up/Down or W/S to move, Enter/Space to choose, Esc/Backspace = OnBack.
     // The mouse also works (hover to highlight, click to choose).
+    // Gamepad: D-pad or left stick to move, A to choose, B or Menu = OnBack.
     public sealed class Menu
     {
         public string Title;
@@ -39,22 +40,22 @@ namespace RoosterGame.UI
             Layout();
             if (_items.Count == 0) return;
 
-            if (input.Pressed(Keys.Up, Keys.W)) _selected = (_selected + _items.Count - 1) % _items.Count;
-            if (input.Pressed(Keys.Down, Keys.S)) _selected = (_selected + 1) % _items.Count;
+            if (input.Pressed(Keys.Up, Keys.W) || input.Pressed(Pad.Up)) _selected = (_selected + _items.Count - 1) % _items.Count;
+            if (input.Pressed(Keys.Down, Keys.S) || input.Pressed(Pad.Down)) _selected = (_selected + 1) % _items.Count;
 
             int hovered = -1;
             for (int i = 0; i < _itemRects.Count; i++)
                 if (_itemRects[i].Contains(input.MouseVirtual)) hovered = i;
             if (hovered >= 0 && input.MouseMoved) _selected = hovered;
 
-            if (input.Pressed(Keys.Enter, Keys.Space) || (input.Clicked && hovered >= 0))
+            if (input.Pressed(Keys.Enter, Keys.Space) || input.Pressed(Pad.Confirm) || (input.Clicked && hovered >= 0))
             {
                 if (input.Clicked && hovered >= 0) _selected = hovered;
                 input.Consume();
                 _items[_selected].Action?.Invoke();
                 return;
             }
-            if (OnBack != null && input.Pressed(Keys.Escape, Keys.Back))
+            if (OnBack != null && (input.Pressed(Keys.Escape, Keys.Back) || input.Pressed(Pad.Cancel | Pad.Pause)))
             {
                 input.Consume();
                 OnBack();
