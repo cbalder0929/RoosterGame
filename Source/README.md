@@ -123,6 +123,32 @@ Edit `Content/Levels/level1.json` directly (all positions are top-left, in pixel
 automatically. Re-render or recolor art with `python3 build_assets.py <pack folder>` then
 `python3 gen_code.py <pack folder>` (regenerates `EnvironmentCatalog.cs` and `Content.mgcb`).
 
+### Level 2 (`level2.json`)
+
+Level 2's layout is code in `Tools/LevelGen/Level2Layout.cs`. From the repo root, run:
+
+```
+dotnet run --project Source/Tools/LevelGen -c Release -- --preview <folder>
+```
+
+This rewrites `Content/Levels/level2.json`, then checks the level with the game's own `Level` and
+`PlatformerPhysics` code:
+
+- the arena can be reached;
+- every cempasuchil can be reached;
+- each checkpoint stands on clear ground;
+- a rider stays on every moving platform at 30, 60 and 144 fps.
+
+It prints the time of a perfect run and, with `--preview`, saves an overview map and screenshots.
+`-- --check level1.json` runs only the checks on another level file. Level 2 also uses these optional
+JSON lists:
+
+- `movingPlatforms`: `{type, x, y, toX, toY, period, phase}`. They are always one-way.
+- `checkpoints`: `{x, y}`, the centre x and feet y under a lamp post.
+- `collectibles`: `{x, y}`, the centre of a flower.
+
+`tutorial: true` (level 1 only) runs the how-to-play boxes and the training vase.
+
 ## Assets
 
 **Backgrounds**

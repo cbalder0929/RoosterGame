@@ -21,6 +21,24 @@ namespace RoosterGame.World
         public List<PlacedData> Platforms { get; set; } = new List<PlacedData>();
         public List<PlacedData> Obstacles { get; set; } = new List<PlacedData>();
         public List<PlacedData> Decor { get; set; } = new List<PlacedData>();
+
+        // Optional extras (level 2 uses them; level 1 leaves them empty).
+        public bool Tutorial { get; set; }                                          // run the how-to-play boxes + training vase
+        public List<PointData> Checkpoints { get; set; } = new List<PointData>();   // (center x, feet y) under a lamp post
+        public List<PointData> Collectibles { get; set; } = new List<PointData>();  // center of a cempasuchil pickup
+        public List<MovingPlatformData> MovingPlatforms { get; set; } = new List<MovingPlatformData>();
+    }
+
+    /// <summary>A platform that glides between (X, Y) and (ToX, ToY) and back. Always one-way (land from above).</summary>
+    public sealed class MovingPlatformData
+    {
+        public string Type { get; set; } = "";
+        public int X { get; set; }
+        public int Y { get; set; }
+        public int ToX { get; set; }
+        public int ToY { get; set; }
+        public float Period { get; set; } = 4f;   // seconds for a full round trip
+        public float Phase { get; set; }          // 0..1 - where in the round trip it starts (0.5 = at the far end)
     }
 
     public sealed class PointData

@@ -9,6 +9,7 @@
     "y": 592
   },
   "killY": 880,
+  "tutorial": true,
   "parallax": [
     {
       "textures": [

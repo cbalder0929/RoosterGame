@@ -9,8 +9,10 @@ using RoosterGame.World;
 
 namespace RoosterGame
 {
-    // Main menu -> platforming level -> (break a glowing vase) -> battle against Malay Game Fowl.
-    // A vase drops in right after the how-to-play training is done; another waits at the far right of the road.
+    // Main menu -> level select -> platforming level -> (break a glowing vase) -> battle against Malay Game Fowl.
+    // Level 1 (level1.json) is the short training road: a vase drops in right after the how-to-play training is done.
+    // Level 2 (level2.json) is the long road (~2 min): moving platforms, lamp-post checkpoints and cempasuchil to collect.
+    // Both end in the arena, where a glowing vase waits at the far right of the road.
     //   Program.cs:  using var game = new RoosterGame.ExampleGame(); game.Run();
     // Level controls: A/D or arrows to run, Space/W/Up to jump, J peck, K kick, S block,
     //                 F1 = collision debug, R = respawn, Esc = menu.
@@ -40,7 +42,20 @@ namespace RoosterGame
         private const int AirFrame = 1;             // one leg tucked = jump/fall pose
 
         // Where "Back to level" drops you: on the grass just before the arena.
-        private const int ReturnX = 9000;
+        private const int ReturnBeforeArena = 216;
+
+        // Level files, in the order the level select lists them.
+        private static readonly (string Path, string Label, string Blurb)[] LevelFiles =
+        {
+            ("Content/Levels/level1.json", "1  EL CAMINO",     "1 - TRAINING ROAD  (ABOUT 1 MIN)"),
+            ("Content/Levels/level2.json", "2  CAMINO LARGO",  "2 - THE LONG ROAD  (ABOUT 2 MIN)"),
+        };
+        private static readonly string[] LevelTitles = { "LEVEL 1: EL CAMINO", "LEVEL 2: EL CAMINO LARGO" };
+
+        // Cempasuchil pickups and checkpoints (level 2).
+        private const float FlowerScale = 0.55f;
+        private const float CollectAnimTime = 0.45f;
+        private const float ToastTime = 2.4f;
 
         // The glowing vase sits this far from the right end of the level.
         private const int VaseFromRightEdge = 130;
@@ -60,7 +75,18 @@ namespace RoosterGame
         private float _animTime, _totalTime;
         private int _frame = IdleFrame;
 
-        private Level _level;
+        private Level[] _levels;
+        private Level _level;                  // the level being played (one of _levels)
+        private int _levelIndex;
+        private MovingPlatform _riding;        // moving platform under the rooster's feet
+        private int _checkpoint = -1;          // furthest lamp post lit (-1 = level start)
+        private bool[] _collected = Array.Empty<bool>();
+        private float[] _collectedAt = Array.Empty<float>();
+        private int _flowers;
+        private float _levelTime;              // stopwatch from the start of the level to the arena
+        private string _toast;
+        private float _toastTimer;
+        private Texture2D _flowerTex;
         private readonly Camera2D _camera = new Camera2D(VirtualWidth, VirtualHeight);
         private readonly BattleScene _battle = new BattleScene();
 
@@ -83,7 +109,7 @@ namespace RoosterGame
         // Screens, overlays and fades
         private Screen _screen = Screen.MainMenu;
         private Menu _overlay;                 // pause / results menu drawn on top of the current screen
-        private Menu _mainMenu, _controlsMenu, _levelPause, _battlePause, _resultMenu;
+        private Menu _mainMenu, _levelSelect, _controlsMenu, _levelPause, _battlePause, _resultMenu;
         private Menu _rootMenu;                // what the main-menu screen is currently showing
         private float _fade;                   // 0 = clear, 1 = black
         private int _fadeDirection;            // +1 fading out, -1 fading in
@@ -115,8 +141,10 @@ namespace RoosterGame
             _roosterKick = Content.Load<Texture2D>("Characters/rooster_kick");
             _roosterBlock = Content.Load<Texture2D>("Characters/rooster_block");
 
-            _level = Level.Load(Content);
-            _level.ArenaEntered += () => _inArena = true;
+            _levels = Array.ConvertAll(LevelFiles, f => Level.Load(Content, f.Path));
+            foreach (Level level in _levels) level.ArenaEntered += OnArenaEntered;
+            _level = _levels[0];
+            _flowerTex = Content.Load<Texture2D>("Environment/Decor/cempasuchil");
             _vase = new BreakableVase(Content.Load<Texture2D>("Environment/Decor/olla"),
                                       _level.Width - VaseFromRightEdge, _level.Data.GroundY);
             _trainingVase = new BreakableVase(Content.Load<Texture2D>("Environment/Decor/olla"), _level.Spawn.X, _level.Data.GroundY);
@@ -124,25 +152,91 @@ namespace RoosterGame
             _battle.Finished += OnBattleFinished;
 
             BuildMenus();
+            SelectLevel(0);
+            RestartLevel();
+        }
+
+        /// <summary>Switches which level is loaded (does not reset the rooster; call RestartLevel after).</summary>
+        private void SelectLevel(int index)
+        {
+            _levelIndex = index;
+            _level = _levels[index];
+            _vase.PlaceAt(_level.Width - VaseFromRightEdge, _level.Data.GroundY);
+            _collected = new bool[_level.Data.Collectibles.Count];
+            _collectedAt = new float[_collected.Length];
+        }
+
+        /// <summary>Fresh run of the current level: back to the start, checkpoints and flowers reset.</summary>
+        private void RestartLevel()
+        {
+            _checkpoint = -1;
+            Array.Clear(_collected);
+            _flowers = 0;
+            _levelTime = 0f;
+            _toast = null;
+            _level.ResetPlatforms();
             Respawn();
+        }
+
+        /// <summary>Level select / restart: a fresh run, plus the tutorial (level 1) or the level's title card.</summary>
+        private void BeginLevel(int index)
+        {
+            CloseOverlay();
+            SelectLevel(index);
+            RestartLevel();
+            if (_level.Data.Tutorial) _tutorial.Start();
+            else
+            {
+                _tutorial.Stop();
+                ShowToast(LevelTitles[index]);
+            }
+            _screen = Screen.Level;
+        }
+
+        private void ShowToast(string text)
+        {
+            _toast = text;
+            _toastTimer = ToastTime;
+        }
+
+        private void OnArenaEntered()
+        {
+            _inArena = true;
+            if (!_level.Data.Tutorial) ShowToast("PALENQUE REACHED IN " + FormatTime(_levelTime));
+        }
+
+        private static string FormatTime(float seconds)
+        {
+            int s = (int)seconds;
+            return $"{s / 60}:{s % 60:00}";
         }
 
         private void BuildMenus()
         {
             _mainMenu = new Menu("EL CAMINO AL PALENQUE") { DimBackground = false }
-                .Add("START", () => FadeTo(() => { Respawn(); _tutorial.Start(); _screen = Screen.Level; }))
+                .Add("START", () => { _rootMenu = _levelSelect; _levelSelect.ResetSelection(); })
                 .Add("FIGHT NOW", () => FadeTo(StartBattle))
                 .Add("CONTROLS", () => { _rootMenu = _controlsMenu; _controlsMenu.ResetSelection(); })
                 .Add("QUIT", Exit);
             _mainMenu.Body.Add("PLAY AS " + _battle.Player.Name);
             _mainMenu.Body.Add("DEFEAT " + _battle.Rival.Name);
 
+            _levelSelect = new Menu("SELECT LEVEL") { DimBackground = false, OnBack = () => _rootMenu = _mainMenu };
+            for (int i = 0; i < LevelFiles.Length; i++)
+            {
+                int index = i;
+                _levelSelect.Add(LevelFiles[i].Label, () => FadeTo(() => BeginLevel(index)));
+                _levelSelect.Body.Add(LevelFiles[i].Blurb);
+            }
+            _levelSelect.Add("BACK", () => _rootMenu = _mainMenu);
+
             _controlsMenu = new Menu("CONTROLS") { DimBackground = false, OnBack = () => _rootMenu = _mainMenu }
                 .Add("BACK", () => _rootMenu = _mainMenu);
 
             _levelPause = new Menu("PAUSED") { OnBack = CloseOverlay }
                 .Add("RESUME", CloseOverlay)
-                .Add("RESTART LEVEL", () => FadeTo(() => { CloseOverlay(); Respawn(); _tutorial.Start(); }))
+                .Add("RESTART LEVEL", () => FadeTo(() => BeginLevel(_levelIndex)))
+                .Add("LEVEL SELECT", GoToLevelSelect)
                 .Add("MAIN MENU", GoToMainMenu)
                 .Add("QUIT GAME", Exit);
 
@@ -153,12 +247,19 @@ namespace RoosterGame
                 .Add("MAIN MENU", GoToMainMenu)
                 .Add("QUIT GAME", Exit);
 
-            _resultMenu = new Menu("")
-                .Add("REMATCH", () => FadeTo(StartBattle))
-                .Add("BACK TO LEVEL", () => FadeTo(ReturnToLevel))
-                .Add("MAIN MENU", GoToMainMenu);
-
             _rootMenu = _mainMenu;
+        }
+
+        /// <summary>Win -> "NEXT LEVEL" is offered when there is one.</summary>
+        private Menu BuildResultMenu(bool playerWon)
+        {
+            var menu = new Menu("");
+            if (playerWon && _levelIndex + 1 < _levels.Length)
+                menu.Add("NEXT LEVEL", () => FadeTo(() => BeginLevel(_levelIndex + 1)));
+            return menu.Add("REMATCH", () => FadeTo(StartBattle))
+                       .Add("BACK TO LEVEL", () => FadeTo(ReturnToLevel))
+                       .Add("LEVEL SELECT", GoToLevelSelect)
+                       .Add("MAIN MENU", GoToMainMenu);
         }
 
         private static readonly string[] KeyboardControls =
@@ -209,6 +310,14 @@ namespace RoosterGame
             _screen = Screen.MainMenu;
         });
 
+        private void GoToLevelSelect() => FadeTo(() =>
+        {
+            CloseOverlay();
+            _rootMenu = _levelSelect;
+            _levelSelect.ResetSelection();
+            _screen = Screen.MainMenu;
+        });
+
         private void StartBattle()
         {
             CloseOverlay();
@@ -224,8 +333,9 @@ namespace RoosterGame
             _level.ResetArena();
             _vase.Reset();
             HideTrainingVase();
-            _pos = new Vector2(ReturnX, _level.Data.GroundY - PlayerSize.Y);
+            _pos = new Vector2(_level.ArenaBounds.Left - ReturnBeforeArena, _level.Data.GroundY - PlayerSize.Y);
             _vel = Vector2.Zero;
+            _riding = null;
             _facingLeft = false;
             _attack = AttackKind.None;
             _blocking = false;
@@ -236,6 +346,7 @@ namespace RoosterGame
         private void OnBattleFinished(bool playerWon)
         {
             if (playerWon) _wins++; else _losses++;
+            _resultMenu = BuildResultMenu(playerWon);
             _resultMenu.Title = playerWon ? "VICTORY!" : "DEFEAT";
             _resultMenu.TitleColor = playerWon ? new Color(255, 214, 92) : new Color(255, 90, 70);
             _resultMenu.Body.Clear();
@@ -251,8 +362,14 @@ namespace RoosterGame
             _level.ResetArena();
             _vase.Reset();
             HideTrainingVase();
-            _pos = new Vector2(_level.Spawn.X, _level.Spawn.Y - PlayerSize.Y);
+            if (_checkpoint >= 0)
+            {
+                PointData cp = _level.Data.Checkpoints[_checkpoint];
+                _pos = new Vector2(cp.X - PlayerSize.X / 2f, cp.Y - PlayerSize.Y);
+            }
+            else _pos = new Vector2(_level.Spawn.X, _level.Spawn.Y - PlayerSize.Y);
             _vel = Vector2.Zero;
+            _riding = null;
             _attack = AttackKind.None;
             _blocking = false;
             _camera.SnapTo(_pos, _level);
@@ -348,15 +465,19 @@ namespace RoosterGame
 
             _vel.Y = MathF.Min(_vel.Y + Gravity * dt, MaxFallSpeed);
 
-            // --- move + collide
+            // --- move + collide (moving platforms first, so a rider is carried by this frame's motion)
+            _level.UpdatePlatforms(dt);
+            if (_riding != null) PlatformerPhysics.Carry(_level, ref _pos, PlayerSize, _riding.Delta);
             float startX = _pos.X;
             MoveResult r = PlatformerPhysics.Move(_level, ref _pos, ref _vel, PlayerSize, dt);
             _grounded = r.Grounded;
+            _riding = r.Platform;
             _tutorial.ReportMove(_pos.X - startX);
-            if (r.TouchedHazard || r.FellOut) Respawn();
+            if (r.TouchedHazard || r.FellOut) { Respawn(); return; }
 
             UpdateAnimation(dt);
             _tutorial.Update(dt);
+            UpdatePickups(dt);
 
             _level.Update(PlatformerPhysics.Box(_pos, PlayerSize));
             _camera.Follow(_pos + PlayerSize.ToVector2() / 2f, _level, dt);
@@ -367,6 +488,41 @@ namespace RoosterGame
             // Glowing vases: attack one to break it, then fade into the battle room.
             UpdateVase(_vase, dt);
             if (_trainingVaseShown) UpdateVase(_trainingVase, dt);
+        }
+
+        /// <summary>Lamp-post checkpoints, cempasuchil pickups, the level stopwatch and the toast message.</summary>
+        private void UpdatePickups(float dt)
+        {
+            if (!_level.ArenaLocked) _levelTime += dt;
+            if (_toastTimer > 0) _toastTimer -= dt;
+
+            float centerX = _pos.X + PlayerSize.X / 2f;
+            var checkpoints = _level.Data.Checkpoints;
+            for (int i = checkpoints.Count - 1; i > _checkpoint; i--)
+            {
+                if (centerX < checkpoints[i].X) continue;
+                _checkpoint = i;
+                ShowToast("CHECKPOINT!");
+                break;
+            }
+
+            Rectangle grab = PlatformerPhysics.Box(_pos, PlayerSize);
+            grab.Inflate(12, 12);
+            var flowers = _level.Data.Collectibles;
+            for (int i = 0; i < flowers.Count; i++)
+            {
+                if (_collected[i] || !grab.Intersects(FlowerBox(flowers[i]))) continue;
+                _collected[i] = true;
+                _collectedAt[i] = _totalTime;
+                _flowers++;
+                if (_flowers == flowers.Count) ShowToast("ALL CEMPASUCHIL FOUND!");
+            }
+        }
+
+        private Rectangle FlowerBox(PointData f)
+        {
+            int w = (int)(_flowerTex.Width * FlowerScale), h = (int)(_flowerTex.Height * FlowerScale);
+            return new Rectangle(f.X - w / 2, f.Y - h / 2, w, h);
         }
 
         private void UpdateVase(BreakableVase vase, float dt)
@@ -549,6 +705,7 @@ namespace RoosterGame
             _sb.Begin(transformMatrix: _camera.Transform, samplerState: SamplerState.LinearClamp, blendState: BreakableVase.GlowBlend);
             _vase.DrawGlow(_sb, _soft, _totalTime);
             if (_trainingVaseShown) _trainingVase.DrawGlow(_sb, _soft, _totalTime);
+            DrawPickupGlows();
             _sb.End();
             _sb.Begin(transformMatrix: _camera.Transform, samplerState: SamplerState.PointClamp);
             _vase.Draw(_sb, _pixel, _totalTime);
@@ -556,6 +713,7 @@ namespace RoosterGame
             _sb.End();
 
             _sb.Begin(transformMatrix: _camera.Transform, samplerState: SamplerState.LinearClamp);
+            DrawFlowers();
             DrawPlayer();
             if (_debug)
             {
@@ -576,7 +734,78 @@ namespace RoosterGame
             // The "training done" box steps aside once the vase's own prompt is showing.
             if (!_inArena && !(promptUp && _tutorial.Finished)) _tutorial.Draw(_sb, _pixel, _font, _input.UsingGamepad);
             DrawVasePrompt(nearest);
+            DrawLevelHud();
             _sb.End();
+        }
+
+        private bool OnScreen(float worldX, float margin) =>
+            worldX > _camera.Position.X - margin && worldX < _camera.Position.X + VirtualWidth + margin;
+
+        /// <summary>Additive pass: warm light on lit lamp posts and a soft halo behind each flower.</summary>
+        private void DrawPickupGlows()
+        {
+            var checkpoints = _level.Data.Checkpoints;
+            for (int i = 0; i <= _checkpoint && i < checkpoints.Count; i++)
+            {
+                PointData cp = checkpoints[i];
+                if (!OnScreen(cp.X, 200)) continue;
+                float flicker = 0.75f + 0.1f * MathF.Sin(_totalTime * 9f + i) + 0.05f * MathF.Sin(_totalTime * 23f);
+                var lamp = new Vector2(cp.X, cp.Y - 174);
+                _sb.Draw(_soft, new Rectangle((int)lamp.X - 90, (int)lamp.Y - 90, 180, 180), new Color(255, 190, 80) * (0.55f * flicker));
+                _sb.Draw(_soft, new Rectangle((int)lamp.X - 30, (int)lamp.Y - 30, 60, 60), new Color(255, 240, 180) * flicker);
+            }
+
+            var flowers = _level.Data.Collectibles;
+            for (int i = 0; i < flowers.Count; i++)
+            {
+                if (_collected[i] || !OnScreen(flowers[i].X, 80)) continue;
+                float pulse = 0.45f + 0.15f * MathF.Sin(_totalTime * 4f + i * 1.7f);
+                _sb.Draw(_soft, new Rectangle(flowers[i].X - 44, flowers[i].Y - 40 + FlowerBob(i), 88, 80), new Color(255, 170, 40) * pulse);
+            }
+        }
+
+        private int FlowerBob(int i) => (int)MathF.Round(MathF.Sin(_totalTime * 3f + i * 1.3f) * 5f);
+
+        private void DrawFlowers()
+        {
+            var flowers = _level.Data.Collectibles;
+            var origin = new Vector2(_flowerTex.Width, _flowerTex.Height) / 2f;
+            for (int i = 0; i < flowers.Count; i++)
+            {
+                if (!OnScreen(flowers[i].X, 80)) continue;
+                var at = new Vector2(flowers[i].X, flowers[i].Y + FlowerBob(i));
+                if (!_collected[i])
+                {
+                    _sb.Draw(_flowerTex, at, null, Color.White, 0f, origin, FlowerScale, SpriteEffects.None, 0f);
+                    continue;
+                }
+                // Just picked: pops up, swells and fades out.
+                float t = (_totalTime - _collectedAt[i]) / CollectAnimTime;
+                if (t >= 1f) continue;
+                at.Y -= 50f * t;
+                _sb.Draw(_flowerTex, at, null, Color.White * (1f - t), 0f, origin, FlowerScale * (1f + 0.6f * t), SpriteEffects.None, 0f);
+            }
+        }
+
+        /// <summary>Flower counter + stopwatch (only on levels with pickups), and the centre toast.</summary>
+        private void DrawLevelHud()
+        {
+            int total = _level.Data.Collectibles.Count;
+            if (total > 0)
+            {
+                var panel = new Rectangle(24, 24, 340, 72);
+                Menu.DrawPanel(_sb, _pixel, panel);
+                _sb.Draw(_flowerTex, new Vector2(40, 38), null, Color.White, 0f, Vector2.Zero, 0.5f, SpriteEffects.None, 0f);
+                Color count = _flowers == total ? new Color(255, 214, 92) : Menu.TextColor;
+                _font.Draw(_sb, $"{_flowers}/{total}", new Vector2(100, 41), 3, count);
+                _font.Draw(_sb, FormatTime(_levelTime), new Vector2(250, 41), 3, Menu.TextColor);
+            }
+
+            if (_toastTimer <= 0 || _toast == null) return;
+            float age = ToastTime - _toastTimer;
+            float alpha = MathHelper.Clamp(MathF.Min(age / 0.2f, _toastTimer / 0.5f), 0f, 1f);
+            int rise = (int)(MathF.Max(0f, 0.2f - age) * 60f);
+            _font.DrawCentered(_sb, _toast, new Vector2(VirtualWidth / 2, 200 + rise), 5, new Color(255, 214, 92) * alpha);
         }
 
         private void DrawVasePrompt(BreakableVase vase)

@@ -27,7 +27,7 @@ resized; the game keeps a 1280×720 frame and adds letterboxing as needed.
 | Menus | Enter / Space, click | Select |
 | Level | A / D or Left / Right | Run |
 | Level | Space / W / Up | Jump (hold for a higher jump) |
-| Level | R | Respawn at the start |
+| Level | R | Respawn at the last lit lamp post (or the start) |
 | Level | F1 | Toggle collision debug view |
 | Battle | A / D | Move |
 | Battle | W | Jump |
@@ -55,7 +55,7 @@ device you used last.
 | Level | RT (hold) | Block |
 | Battle | RT | Use the charged finisher |
 | Level, Battle | Menu | Pause menu |
-| Level | View | Respawn at the start |
+| Level | View | Respawn at the last lit lamp post (or the start) |
 
 Land four unblocked spur kicks in one fight to fill the gold meter. Press RT or F when ready
 to launch El Último Canto from any distance and win the round. Rematches start with an empty meter.
@@ -63,9 +63,14 @@ to launch El Último Canto from any distance and win the round. Rematches start 
 ## Implemented features
 
 - **Main menu**: Start, Fight Now, Controls and Quit, over a slowly panning view of the level.
+- **Level select**: Start opens it, and so does the pause menu. Winning a fight offers the next level.
 - **Platforming level**: 9,216 px of road with layered parallax backgrounds and a foreground plant overlay.
   It has solid and one-way platforms, pits, and maguey-spike and nopal-cactus hazards. Touching a hazard or
   falling into a pit respawns you.
+- **Level 2, El Camino Largo**: about two minutes of road (21,760 px) in seven stretches: a village, maguey
+  fields, a lift up to a mesa and a pillar forest, ravines, a two-tier market and plaza, and a final run to the
+  arena. It adds moving platforms (ferries and lifts), lamp-post checkpoints that light up when you pass them,
+  30 cempasuchil flowers to collect, and a flower counter and stopwatch.
 - **Player movement**: tuned run and jump with coyote time, jump buffering, variable jump height and a 6-frame
   walk cycle. Simulation confirms every jump in the level can be made.
 - **Arena**: walking into the arena locks the camera on it. Walking off its right edge fades into the battle.
@@ -79,7 +84,7 @@ to launch El Último Canto from any distance and win the round. Rematches start 
 ## Known limitations
 
 - There is no sound or music yet.
-- There is one level and one opponent, Malay Game Fowl. Progress is not saved between sessions.
+- There are two levels and one opponent, Malay Game Fowl. Progress is not saved between sessions.
 - The playable build targets Windows x64 only. Other platforms must build from source.
 
 ## Repository structure
@@ -92,7 +97,7 @@ RoosterGame/
 │   ├── Program.cs              entry point
 │   ├── Code/                   game code: World/ (level, camera, physics), Battle/, UI/
 │   ├── Content/                art, level JSON and Content.mgcb (MonoGame content pipeline)
-│   ├── Tools/                  Python asset/level generators
+│   ├── Tools/                  Python asset/level 1 generators; LevelGen/ builds and checks level 2
 │   ├── Preview/                level overview and screenshots
 │   ├── .config/                pinned MonoGame content builder tool
 │   └── README.md               technical documentation for the environment pack

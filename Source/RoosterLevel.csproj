@@ -9,6 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Tools/LevelGen is its own console project (level builder + checker); keep it out of the game. -->
+    <Compile Remove="Tools/**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
     <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.5.1" />
     <MonoGameContentReference Include="Content/Content.mgcb" />

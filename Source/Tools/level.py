@@ -127,6 +127,7 @@ level = dict(
     width=LEVEL_W, height=VH, tileSize=T, groundY=GY,
     spawn=dict(x=96, y=GY),
     killY=VH + 160,
+    tutorial=True,
     parallax=[dict(textures=['bg_far'], factor=0.10, y=0),
               dict(textures=['bg_near_1'], leadingGap=1280, factor=0.55, y=0)],
     foreground=dict(textures=['fg_overlay'], factor=1.20, y=GY),

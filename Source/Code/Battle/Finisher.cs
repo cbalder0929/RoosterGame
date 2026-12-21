@@ -8,7 +8,8 @@ namespace RoosterGame.Battle
     public sealed partial class BattleScene
     {
         private const int KicksRequired = 4;
-        private const float Launch = 0.24f, Impact = 0.82f, Landing = 1.66f;
+        // Timeline in seconds: wind-up, strike, recoil/landing, then a short hold before the result screen.
+        private const float Launch = 0.4f, Impact = 2.0f, Landing = 3.0f, FinisherEnd = 3.8f;
         private Texture2D _finisherSheet;
         // The six poses in each row have different widths and ground lines.
         private static readonly Rectangle[] Poses =
@@ -51,7 +52,7 @@ namespace RoosterGame.Battle
                 Burst(Rival.Center, 96, FeatherColors, 820f);
                 Burst(Rival.Center, 40, new[] { Gold, Color.White }, 540f);
             }
-            if (_phaseTime >= 2.65f)
+            if (_phaseTime >= FinisherEnd)
             {
                 _phase = Phase.Over;
                 Finished?.Invoke(PlayerWon);

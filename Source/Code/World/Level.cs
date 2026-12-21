@@ -8,7 +8,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace RoosterGame.World
 {
-    // Loads level1.json, builds rectangle collision, and draws the environment.
+    // Loads a level JSON (Content/Levels/levelN.json), builds rectangle collision, and draws the environment.
     //
     //   level.DrawBackground(sb, cam);   // parallax sky / hills / near scenery
     //   level.DrawWorld(sb, cam);        // decor, ground, platforms, obstacles
@@ -32,6 +32,7 @@ namespace RoosterGame.World
         public List<Rectangle> Solids { get; } = new List<Rectangle>();
         public List<Rectangle> OneWayPlatforms { get; } = new List<Rectangle>();
         public List<Rectangle> Hazards { get; } = new List<Rectangle>();
+        public List<MovingPlatform> MovingPlatforms { get; } = new List<MovingPlatform>();   // one-way, see PlatformerPhysics
 
         private readonly int[] _columnTop;     // -1 = gap (pit)
         private readonly bool[] _columnArena;
@@ -99,6 +100,7 @@ namespace RoosterGame.World
 
             foreach (var p in Data.Platforms) AddCollider(p);
             foreach (var o in Data.Obstacles) AddCollider(o);
+            foreach (var m in Data.MovingPlatforms) MovingPlatforms.Add(new MovingPlatform(m));
 
             // Invisible walls at both ends of the level.
             Solids.Add(new Rectangle(-64, -1000, 64, Data.Height + 2000));
@@ -126,6 +128,7 @@ namespace RoosterGame.World
             foreach (var p in Data.Platforms) names.Add(p.Type);
             foreach (var o in Data.Obstacles) names.Add(o.Type);
             foreach (var d in Data.Decor) names.Add(d.Type);
+            foreach (var m in Data.MovingPlatforms) names.Add(m.Type);
             foreach (var t in EnvironmentCatalog.GroundTiles) names.Add(t);
 
             foreach (var n in names)
@@ -148,6 +151,18 @@ namespace RoosterGame.World
                 Solids.Add(_arenaLeftWall);   // no running back out of the fight
                 ArenaEntered?.Invoke();
             }
+        }
+
+        /// <summary>Moves the moving platforms. Call before moving the player so their Delta is this frame's.</summary>
+        public void UpdatePlatforms(float dt)
+        {
+            foreach (var m in MovingPlatforms) m.Update(dt);
+        }
+
+        /// <summary>Puts every moving platform back at its starting point.</summary>
+        public void ResetPlatforms()
+        {
+            foreach (var m in MovingPlatforms) m.Reset();
         }
 
         /// <summary>Re-opens the arena (e.g. after a game over / restart).</summary>
@@ -212,6 +227,12 @@ namespace RoosterGame.World
 
             foreach (var p in Data.Platforms) DrawPlaced(sb, p, view);
             foreach (var o in Data.Obstacles) DrawPlaced(sb, o, view);
+            foreach (var m in MovingPlatforms)
+            {
+                Texture2D tex = _textures[m.Data.Type];
+                if (m.Position.X > view.Right || m.Position.X + tex.Width < view.Left) continue;
+                sb.Draw(tex, new Vector2(MathF.Round(m.Position.X), MathF.Round(m.Position.Y)), Color.White);
+            }
             sb.End();
         }
 
@@ -235,6 +256,7 @@ namespace RoosterGame.World
             foreach (var r in Solids) DrawOutline(sb, pixel, r, Color.LimeGreen);
             foreach (var r in OneWayPlatforms) DrawOutline(sb, pixel, r, Color.DeepSkyBlue);
             foreach (var r in Hazards) DrawOutline(sb, pixel, r, Color.Red);
+            foreach (var m in MovingPlatforms) DrawOutline(sb, pixel, m.Box, Color.Cyan);
             DrawOutline(sb, pixel, ArenaBounds, Color.Gold);
         }
 
